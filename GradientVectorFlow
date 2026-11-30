@@ -3,35 +3,99 @@ import numpy as np
 
 class GradientVectorFlow:
 
-    def __init__(self):
-       self.sourceImage = None
+    def __init__(self, sourceImage):
+       self.sourceImage = sourceImage
        self.gradientX = None 
        self.gradientY = None 
        self.gradientDirection = None 
        self.gradientMagnitude = None 
+       
 
-
+  #calculate x and y gradients 
+  #use roberts kernel 
     def computeGradient(self):
-       pass
+           
+        #roberts kernl uses a 2x2 array, 1, 0, 0, -1 and 0, 1, -1, 0  
+       roberts_X=  np.array([[1, 0], [0, -1]])
+       roberts_Y=  np.array([[0, 1], [-1, 0]])
+       
+       
+        #apply roberts kernel to the image
+       self.gradientX = cv2.filter2D(self.sourceImage, cv2.CV_64F, roberts_X)
+       self.gradientY = cv2.filter2D(self.sourceImage, cv2.CV_64F, roberts_Y)
+    
+  
 
 
-    def calculateGradientMagnitude():
-     pass
+    def calculateGradientMagnitude(self):
+        #magntide is sqrt(gradient_x^2 + gradient_y^2)
+     
+     gradientXSquared = np.power(self.gradientX, 2)
+     gradientYSquared = np.power(self.gradientY, 2)
+    
+     self.gradientMagnitude=  np.sqrt(gradientXSquared +  gradientYSquared)
+     
+     #print(int(gradientMagnitude))
+  
 
 
 
-    def calculateDirection(): 
+    def calculateDirection(self): 
+        #cakuclate the gradient direction agnel since we have Gx (horizonatl) and Gy (veritical)
+        #formula is theta = arctangent(gy, gx)
+        
+                        # 2 means 2 parameters 
+      self.gradientDirection = np.arctan2 (self.gradientY, self.gradientX)
+        
+
+    def getGradientDirection(self): 
+        return self.gradientDirection
+    
+    
+    def gvfAlgorthim(self): 
         pass
 
-    def getGradientDirection(): 
-        pass
 
 
+# main mehtod to run 
 
-# Testing input image 
+  # Testing input image 
 img = cv2.imread("Assets/Images/lena.jpg")
 
 
+     #convert img grayscle, 0 for gray 
+gray_image = cv2.imread("Assets/Images/lena.jpg", 0)
 
-cv2.imshow("image", img)
+
+
+
+#cv2.imshow("image", gray_image)
+#cv2.waitKey(0)
+
+
+
+gvf =GradientVectorFlow(gray_image)
+
+
+#test gradients 
+gvf.computeGradient()
+
+#cv2.imshow("gradoient vertical", gvf.gradientY)
+#cv2.imshow("gradoient horizonatal", gvf.gradientX)
+
+
+
+#test magnitude
+gvf.calculateGradientMagnitude()
+#cv2.imshow("gradoient magnitude", gvf.gradientMagnitude)
+
+
+
+#test direction 
+gvf.calculateDirection()
+cv2.imshow("gradoient direction", gvf.getGradientDirection())
+
+
+
 cv2.waitKey(0)
+
