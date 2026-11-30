@@ -54,7 +54,7 @@ class GradientVectorFlow:
         return self.gradientDirection
     
     
-    def gvfAlgorthim(self): 
+    def gvfAlgorthim(self, mu =0.2, iterations =60, step =0.1): 
         #implement algorithm for GVF
         self.gradientY
         self.gradientX
@@ -69,7 +69,9 @@ class GradientVectorFlow:
         
         #need to solve it iterativley 
         
-       # for i in range()
+        for i in range(iterations):
+            #calculate laplacian
+            laplacian = cv2.Laplacian(self.horizontalField, cv2.CV_32F)
         
        
 
