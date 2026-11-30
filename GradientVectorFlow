@@ -8,7 +8,9 @@ class GradientVectorFlow:
        self.gradientX = None 
        self.gradientY = None 
        self.gradientDirection = None 
-       self.gradientMagnitude = None 
+       self.gradientMagnitude = None  
+       self.horizontalField = None 
+       self.verticalField = None 
        
 
   #calculate x and y gradients 
@@ -53,7 +55,23 @@ class GradientVectorFlow:
     
     
     def gvfAlgorthim(self): 
-        pass
+        #implement algorithm for GVF
+        self.gradientY
+        self.gradientX
+        self.gradientMagnitude
+        self.horizontalField
+        self.verticalField 
+        
+        
+        #calucuate gradient 
+        np.gradient
+        
+        
+        #need to solve it iterativley 
+        
+       # for i in range()
+        
+       
 
 
 
