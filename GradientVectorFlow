@@ -17,7 +17,7 @@ class GradientVectorFlow:
   #use roberts kernel 
     def computeGradient(self):
            
-        #roberts kernl uses a 2x2 array, 1, 0, 0, -1 and 0, 1, -1, 0  
+        #roberts kernel uses a 2x2 array, 1, 0, 0, -1 and 0, 1, -1, 0  
        roberts_X=  np.array([[1, 0], [0, -1]])
        roberts_Y=  np.array([[0, 1], [-1, 0]])
        
@@ -62,20 +62,42 @@ class GradientVectorFlow:
         self.horizontalField
         self.verticalField 
         
+        f = self.gradientMagnitude
         
         #calucuate gradient 
         np.gradient
         
+        #calculate gradints of edge map, hotinzal and vertical 
+        fx = cv2.Sobel(f, cv2.CV_32F, 1, 0, ksize=1)
+        fy = cv2.Sobel(f, cv2.CV_32F, 0, 1, ksize=1)
+        
+        #gradients of edge map
+        self.horizontalField
+        self.verticalField
+        
+        self.computerGradient()
+        
+        
+        #vetcor fields w/ gradient
+        u = np.copy(fx)
+        v = np.copy(fy)
+        
         
         #need to solve it iterativley 
         
-        for i in range(iterations):
-            #calculate laplacian
-            laplacian = cv2.Laplacian(self.horizontalField, cv2.CV_32F)
-        
+       # for i in range(iterations):
+           
        
-
-
+    def calculateEdgeGradients(self):
+        edge = cv2.normalize(self.gradientMagnitude, None, 0, 1, cv2.NORM_MINMAX)
+        
+        self.edgeGradientVertical, self.edgeGradientHorizontal = np.gradient(edge)
+    
+    def calculateLaplacian(self):
+         #calculate laplacian
+            laplacianHorizontal = cv2.Laplacian(self.horizontalField, cv2.CV_32F)
+            laplacianVertical = cv2.Laplacian(self.verticalField, cv2.CV_32F)
+                
 
 # main mehtod to run 
 
