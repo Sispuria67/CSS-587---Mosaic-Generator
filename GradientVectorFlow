@@ -95,8 +95,12 @@ class GradientVectorFlow:
     
     def calculateLaplacian(self):
          #calculate laplacian
-            laplacianHorizontal = cv2.Laplacian(self.horizontalField, cv2.CV_32F)
-            laplacianVertical = cv2.Laplacian(self.verticalField, cv2.CV_32F)
+            laplacianHorizontal = cv2.Laplacian(self.gradientX, cv2.CV_32F)
+            laplacianVertical = cv2.Laplacian(self.gradientY, cv2.CV_32F)
+            
+            self.gradientX = self.horizontalField
+            self.gradientY = self.verticalField
+            
                 
 
 # main mehtod to run 

@@ -1,2 +1,36 @@
 import cv2
 
+
+
+def __init__(self, sourceImage):
+      self.sourceImage = sourceImage
+      self.horizontalField
+      self.verticalField
+      self.tile
+      self.tilesPlaced = []
+      
+      
+      
+def calculateOrientation(self, sourceImage, tile):
+    
+    angleOfPlacedTiles = []
+    
+    for tile in self.tilePlaced:
+        
+        #formula is theta = arctangent(gy, gx)
+        angleTile = np.arctan2 (self.horizontalField, self.verticalField )
+    
+    
+    
+    
+    
+def calculateOverlap(self, sourceImage, tile):
+    
+    for tile in self.tilePlaced:
+        #if this tile is equal in angle to that tile then
+        
+        if tile.x == tile and tile.y == tile:
+            return true 
+
+    
+    return false 

@@ -1,2 +1,11 @@
 import cv2
 
+
+def __init__(self, sourceImage):
+      self.sourceImage = sourceImage
+      self.horizontalField
+      self.verticalField
+      self.tile
+      self.tileOrientation 
+      self.tilePosition
+      
