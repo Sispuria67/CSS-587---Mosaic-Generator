@@ -1,2 +1,27 @@
 import cv2
 
+
+class Tile:
+    def __init__(self, tile, x, y, width, height, rightTile, leftTile, bottomTile, topTile):
+
+     self.x = x
+     self.y = y 
+     self.tile = tile 
+
+     self.width = width 
+     self.height = height 
+
+
+    def loadTile(self): 
+     pass
+
+    def rotateTile(self):
+     pass 
+
+    def resizeTile(self): 
+     pass 
+
+    def getTile(self): 
+     return tile 
+
+

@@ -1,4 +1,4 @@
-import cv2
+import cv2 
 import numpy as np
 
 class GradientVectorFlow:
@@ -11,6 +11,9 @@ class GradientVectorFlow:
        self.gradientMagnitude = None  
        self.horizontalField = None 
        self.verticalField = None 
+       self.edgeGradientHorizontal = None
+       self.edgeGradientVertical = None
+       self.gvfDirection = None
        
 
   #calculate x and y gradients 
@@ -39,7 +42,22 @@ class GradientVectorFlow:
      
      #print(int(gradientMagnitude))
   
-
+    def updateVectorFields(self, mu, increment): 
+         laplacianHorizontal,  laplacianVertical = self.calculateLaplacian()
+         
+         #squared edge map grad mag 
+         squaredEdge = (pow(self.edgeGradientHorizontal, 2) + pow(self.edgeGradientVertical,2))
+         
+         
+         #new horzinal, verical vextor field 
+         updatedHorizontal = self.horizontalField + increment * (mu * laplacianHorizontal - squaredEdge * (self.horizontalField - self.edgeGradientHorizontal))
+         updatedVertical = self.verticalField + increment * (mu * laplacianVertical - squaredEdge * (self.verticalField - self.edgeGradientVertical))
+         
+         
+        
+         
+         self.horizontalField = updatedHorizontal 
+         self.verticalField = updatedVertical
 
 
     def calculateDirection(self): 
@@ -54,38 +72,30 @@ class GradientVectorFlow:
         return self.gradientDirection
     
     
-    def gvfAlgorthim(self, mu =0.2, iterations =60, step =0.1): 
+    def getVectorFields(self):
+       self.horizontalField = self.edgeGradientHorizontal.copy()
+       self.verticalField = self.edgeGradientVertical.copy()
+    
+    
+    def gvfAlgorithm(self, mu =0.2, iterations =60, step =0.01): 
         #implement algorithm for GVF
-        self.gradientY
-        self.gradientX
-        self.gradientMagnitude
-        self.horizontalField
-        self.verticalField 
+      
+
         
-        f = self.gradientMagnitude
+
         
-        #calucuate gradient 
-        np.gradient
+        if self.gradientMagnitude is None: 
+            raise ArithmeticError ("Gradient mag needs to be caluclated first")
         
-        #calculate gradints of edge map, hotinzal and vertical 
-        fx = cv2.Sobel(f, cv2.CV_32F, 1, 0, ksize=1)
-        fy = cv2.Sobel(f, cv2.CV_32F, 0, 1, ksize=1)
+        self.calculateEdgeGradients()
+        self.getVectorFields()
         
-        #gradients of edge map
-        self.horizontalField
-        self.verticalField
-        
-        self.computerGradient()
-        
-        
-        #vetcor fields w/ gradient
-        u = np.copy(fx)
-        v = np.copy(fy)
         
         
         #need to solve it iterativley 
         
-       # for i in range(iterations):
+        for i in range(iterations):
+            self.updateVectorFields(mu, step)
            
        
     def calculateEdgeGradients(self):
@@ -95,13 +105,19 @@ class GradientVectorFlow:
     
     def calculateLaplacian(self):
          #calculate laplacian
-            laplacianHorizontal = cv2.Laplacian(self.gradientX, cv2.CV_32F)
-            laplacianVertical = cv2.Laplacian(self.gradientY, cv2.CV_32F)
+            laplacianHorizontal = cv2.Laplacian(self.horizontalField, cv2.CV_64F)
+            laplacianVertical = cv2.Laplacian(self.verticalField, cv2.CV_64F)
             
-            self.gradientX = self.horizontalField
-            self.gradientY = self.verticalField
-            
-                
+            return laplacianHorizontal, laplacianVertical
+         
+    def calculateGVFDirection(self): 
+        #implement equation atan2(v, u)
+        self.gvfDirection = np.arctan2(self.verticalField, self.horizontalField)   
+        return self.gvfDirection 
+
+    def getGVFDirection(self):
+        return self.gvfDirection
+
 
 # main mehtod to run 
 
@@ -111,6 +127,8 @@ img = cv2.imread("Assets/Images/lena.jpg")
 
      #convert img grayscle, 0 for gray 
 gray_image = cv2.imread("Assets/Images/lena.jpg", 0)
+
+
 
 
 
@@ -126,21 +144,38 @@ gvf =GradientVectorFlow(gray_image)
 #test gradients 
 gvf.computeGradient()
 
+gvf.calculateGradientMagnitude()
+
+#run gvf
+gvf.gvfAlgorithm()
+
+gvf.calculateDirection()
+
+gvf.calculateGVFDirection()
+
 #cv2.imshow("gradoient vertical", gvf.gradientY)
 #cv2.imshow("gradoient horizonatal", gvf.gradientX)
 
 
 
 #test magnitude
-gvf.calculateGradientMagnitude()
+gvfMagnitude = np.sqrt(np.power(gvf.horizontalField, 2) + np.power(gvf.verticalField, 2))
 #cv2.imshow("gradoient magnitude", gvf.gradientMagnitude)
 
+gvfOutput = cv2.normalize (gvfMagnitude, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
 
+directionOutput = cv2.normalize(gvf.getGradientDirection(), None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+
+gvfDirectionOutput =  cv2.normalize(gvf.getGVFDirection
+                                    (), None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
 
 #test direction 
-gvf.calculateDirection()
-cv2.imshow("gradoient direction", gvf.getGradientDirection())
-
+#gvf.calculateDirection()
+#cv2.imshow("gradoient direction", gvf.getGradientDirection())
+#cv2.imshow("gradoient direction", directionOutput)
+#
+# cv2.imshow("gradoient mangnitude",gvfOutput)
+cv2.imshow("GVF directions", gvfDirectionOutput)
 
 
 cv2.waitKey(0)
