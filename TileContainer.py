@@ -3,7 +3,7 @@ import cv2
 
 class TileContainer: 
       
-      def __init__(self, tile):
+      def __init__(self):
         self.tile = []
         self.tileOrientation 
         self.tilePosition

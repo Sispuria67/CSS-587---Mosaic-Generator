@@ -17,23 +17,29 @@ class Tile:
         #read file 
         self. tile = cv2.imread(file)
         return self.tile 
-
     def rotateTile(self):
      
      #center of tile 
-     tileCenter = self.x + self.y /2 
+     #tileCenter = self.width/2 + self.height /2 
+     
+     
      
      #rotate 
+     self.tile = cv2.rotate(self.tile, cv2.ROTATE_90_CLOCKWISE)
+     
      
      #return tile 
      
      return self.tile
 
-    def resizeTile(self): 
+    def resizeTile(self, width, height): 
      
      #use resize emthod 
      
-     self.tile = cv2.resize(self.tile)
+     self.tile = cv2.resize(height,width)
+     
+     self.width = width 
+     self.height = height 
      
      return self.tile 
 
