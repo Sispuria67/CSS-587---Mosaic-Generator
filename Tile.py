@@ -10,6 +10,7 @@ class Tile:
 
      self.width = width 
      self.height = height 
+     self.orientation = 0
 
 
 #store image in tile 
@@ -27,6 +28,9 @@ class Tile:
      #rotate 
      self.tile = cv2.rotate(self.tile, cv2.ROTATE_90_CLOCKWISE)
      
+     self.width = self.width 
+     self.height = self.height
+     
      
      #return tile 
      
@@ -36,7 +40,7 @@ class Tile:
      
      #use resize emthod 
      
-     self.tile = cv2.resize(height,width)
+     self.tile = cv2.resize(self.tile, (width,height))
      
      self.width = width 
      self.height = height 

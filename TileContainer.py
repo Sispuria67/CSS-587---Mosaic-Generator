@@ -4,16 +4,16 @@ import cv2
 class TileContainer: 
       
       def __init__(self):
-        self.tile = []
-        self.tileOrientation 
-        self.tilePosition
+        self.tiles = []
+       # self.tileOrientation 
+      #  self.tilePosition
         
       
       def addTiles(self, tiles): 
-            self.tile.append(tiles)
+            self.tiles.append(tiles)
 
-      def getTile(self): 
-       return self.tiles
+      def getTile(self, index): 
+       return self.tiles[index]
 
 
       def getTileCount(self): 

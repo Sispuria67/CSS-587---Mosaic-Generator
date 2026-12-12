@@ -133,7 +133,7 @@ gray_image = cv2.imread("Assets/Images/lena.jpg", 0)
 
 
 
-#cv2.imshow("image", gray_image)
+cv2.imshow("image", gray_image)
 #cv2.waitKey(0)
 
 
@@ -175,8 +175,8 @@ gvfDirectionOutput =  cv2.normalize(gvf.getGVFDirection
 #cv2.imshow("gradoient direction", directionOutput)
 #
 # cv2.imshow("gradoient mangnitude",gvfOutput)
-cv2.imshow("GVF directions", gvfDirectionOutput)
+#cv2.imshow("GVF directions", gvfDirectionOutput)
 
 
-cv2.waitKey(0)
+#cv2.waitKey(0)
 
