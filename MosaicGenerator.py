@@ -8,6 +8,7 @@ from TilePlacement import TilePlacement
 from GradientVectorFlow import GradientVectorFlow
 
 
+
 class MosaicGenerator: 
     
     def __init__(self, sourceImage):
@@ -17,12 +18,39 @@ class MosaicGenerator:
         self.tileContainer = None
         self.renderer= None
         self.sourceImage = sourceImage
+        
+       
 
 
     def loadImage(self):
      self.sourceImage = cv2.imread("Assets/Images/lena.jpg")
+     
+    
 
 
+
+    def createTiles(self, tileSize):
+        
+        #get image height and width 
+        imageHeight, imageWidth= self.sourceImage.shape[:2]
+        
+        
+        #get tile height and width 
+       # tileHeight, tileWidth= self.tileImage.shape[:2]
+        
+        for i in range(0, imageHeight, tileSize):
+            for j in range(0, imageWidth ,tileSize):
+                
+                tileImage = self.sourceImage[i:min(i+ tileSize, imageHeight), 
+                                             j:min(j+ tileSize, imageWidth)].copy()
+                
+                tileHeight, tileWidth = tileImage.shape[:2]
+                
+                tile =Tile (tileImage, j, i, tileWidth, tileHeight)
+                
+                #check if tile already exists
+                if self.tilePlacement.placeTile(tile):
+                    self.tileContainer.addTiles(tile)
 
 
     def initializeMosaic(self):
@@ -47,8 +75,10 @@ class MosaicGenerator:
         #render 
         self.renderer = MosaicRender(self.sourceImage)
 
-    def generateMosaic(self): 
+    def generateMosaic(self, tileSize = 50): 
         self.initializeMosaic()
+        self.createTiles(tileSize)
+        
         self.mosaicImage = self.renderer.renderMosaic(self.tileContainer)
         return self.mosaicImage
         

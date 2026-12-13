@@ -1,4 +1,5 @@
 import cv2
+import numpy as np
 
 
 class Tile:
@@ -18,19 +19,28 @@ class Tile:
         #read file 
         self. tile = cv2.imread(file)
         return self.tile 
-    def rotateTile(self):
+    def rotateTile(self, angle):
      
      #center of tile 
-     #tileCenter = self.width/2 + self.height /2 
+     tileCenter = (self.width//2,  self.height //2 )
      
      
+     angleDegrees = np.degrees(angle)
      
      #rotate 
      self.tile = cv2.rotate(self.tile, cv2.ROTATE_90_CLOCKWISE)
      
-     self.width = self.width 
-     self.height = self.height
+     #rotation matrix 
      
+     rotationMatrix = cv2.getRotationMatrix2D(tileCenter, angleDegrees, 1.0 )
+     
+     #rotato tile 
+     self.tile = cv2.warpAffine(self.tile, rotationMatrix,  (self.width, self.height))
+     
+     #self.width = self.width 
+     #self.height = self.height
+     
+     self.orientation = angle 
      
      #return tile 
      

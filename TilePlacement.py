@@ -22,9 +22,14 @@ class TilePlacement:
     #angleOfPlacedTiles = []
     
     #calculate centers of tiles 
-         centerHorizontal = int((tile.x + tile.width)/2 )
-         centerVertical = int((tile.y +tile.height)/2)
+         centerHorizontal = tile.x + tile.width//2
+         centerVertical = tile.y +tile.height//2
     
+    
+    #see if centeris inside gvf 
+         if (centerHorizontal >= self.horizontalField.shape[1]
+             or centerVertical >= self.horizontalField.shape[0]): 
+             raise ValueError("Center is outside of GVF")
     
     
     #gvf cector centered on tile
@@ -45,7 +50,11 @@ class TilePlacement:
     
     #check if tile overlaps 
      if not self.calculateOverlap(self.sourceImage, tile): 
-         self.calculateOrientation(self.sourceImage, tile)
+
+         
+         tileAngle = self.calculateOrientation(self.sourceImage ,tile)
+         
+         tile.rotateTile(tileAngle)
     
     #if not add
          self.tilesPlaced.append(tile)
