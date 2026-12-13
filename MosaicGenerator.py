@@ -34,6 +34,9 @@ class MosaicGenerator:
         #get image height and width 
         imageHeight, imageWidth= self.sourceImage.shape[:2]
         
+        attemptedTiles = 0
+        acceptedTiles = 0
+        
         
         #get tile height and width 
        # tileHeight, tileWidth= self.tileImage.shape[:2]
@@ -48,10 +51,18 @@ class MosaicGenerator:
                 
                 tile =Tile (tileImage, j, i, tileWidth, tileHeight)
                 
+                attemptedTiles +=1
+                
                 #check if tile already exists
                 if self.tilePlacement.placeTile(tile):
                     self.tileContainer.addTiles(tile)
-
+                    acceptedTiles +=1
+       # print("tiles attemp", attemptedTiles)
+       # print("tiles accepted", acceptedTiles)
+       # print("tiles rejected", attemptedTiles - acceptedTiles)
+        
+        acceptanceRate = (acceptedTiles/attemptedTiles) * 100 
+        print("Acceptance rate", round(acceptanceRate, 2), "%")
 
     def initializeMosaic(self):
         ##convert imahe to grayscale first 

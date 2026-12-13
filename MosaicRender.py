@@ -6,11 +6,13 @@ class MosaicRender:
     def __init__(self, sourceImage):
         self.sourceImage = sourceImage
         self.outputImage = None
+        self.gap = 0
        
 
 
     def initalizeCanvas(self):
-        self.outputImage = self.sourceImage.copy()
+       # self.outputImage = self.sourceImage.copy()
+        self.outputImage = np.full_like(self.sourceImage, 255)
         return self.outputImage
 
     def renderTile(self, tile):
@@ -32,14 +34,47 @@ class MosaicRender:
      endY = tileY + tileHeight
      endX = tileX + tileWidth
      
-     self.outputImage[tileY:endY, tileX:endX] = tileImage
+     startX = max(0, tileX)
+     startY = max(0, tileY)
+     endX = min(self.outputImage.shape[1], endX)
+     endY = min(self.outputImage.shape[0], endY)
      
+     
+     
+     if startX >= endX or startY >= endY:
+        return 
+    
+   
+     tileStartX = startX - tileX
+     tileStartY = startY - tileY
+     tileEndX = tileStartX + (endX - startX)
+     tileEndY = tileStartY + (endY -startY)
+     
+     tileMask = tile.mask 
+             
+     kernel = np.ones((3, 3), np.uint8)
+     tileMask = cv2.erode(tileMask, kernel, iterations=self.gap)
+     
+             
+     tileRegion = tileImage[tileStartY:tileEndY, tileStartX:tileEndX]
+     
+     maskRegion = tileMask[tileStartY:tileEndY, tileStartX:tileEndX]
+     
+     outputRegion = self.outputImage[startY: endY, startX: endX]
+     
+     outputRegion[maskRegion > 0] = tileRegion[maskRegion > 0]
+    
+     #self.outputImage[startY:endY, startX:endX] = tileImage[tileStartY:tileEndY, tileStartX:tileEndX]
+     
+    # self.outputImage[startY + self.gap: endY - self.gap,  startX + self.gap: endX - self.gap] = tileImage[tileStartY + self.gap: tileEndY - self.gap
+                                                                   #  ,tileStartX + self.gap: tileStartX - self.gap]
 
     def renderMosaic(self, tileContainer):
-        
         self.initalizeCanvas()
-        #llop through all tiles
         
+        
+                     #llop through all tiles
+    
         for i in range(tileContainer.getTileCount()): 
             tile = tileContainer.getTile(i)
             self.renderTile(tile)
