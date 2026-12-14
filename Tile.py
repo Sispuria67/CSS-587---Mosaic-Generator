@@ -15,6 +15,7 @@ class Tile:
      self.orientation = 0
      
      self.mask = np.full((height, width), 255, dtype = np.uint8)
+     self.renderMask= self.mask.copy()
 
 
 #store image in tile 
@@ -47,13 +48,43 @@ class Tile:
                                  *sinValue))
          
          
+         scale = 4
+         highWidth= newWidth * scale
+         highHeight = newHeight * scale 
          
-         rotationMatrix[0, 2] += newWidth /2 -tileCenter[0]
-         rotationMatrix[1, 2] += newHeight /2 -tileCenter[1]
+         highTile=cv2.resize(self.tile, (originalWidth * scale, originalHeight * scale), 
+                               interpolation=cv2.INTER_CUBIC)
          
-         self.tile = cv2.warpAffine(self.tile, rotationMatrix, (newWidth, newHeight), 
-         borderMode = cv2.BORDER_REPLICATE)
+         highMask=cv2.resize(self.mask, (originalWidth * scale, originalHeight * scale), 
+                               interpolation=cv2.INTER_NEAREST)
          
+         
+         highCenter = (tileCenter[0] * scale, tileCenter[1] *scale)
+         
+         highMatrix = cv2.getRotationMatrix2D(highCenter, angleDegrees, 1.0)
+         
+         highMatrix[0, 2]+= highWidth /2 - highCenter[0]
+         highMatrix[1, 2] += highHeight /2 - highCenter[1]
+         
+         
+         rotatedHighTile = cv2.warpAffine(highTile, highMatrix, (highWidth, highHeight), flags= cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+                  
+         rotatedHighMask=cv2.warpAffine(highMask, highMatrix, (highWidth, highHeight), flags= cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+         
+         self.tile = cv2.resize(rotatedHighTile, (newWidth, newHeight), interpolation=cv2.INTER_AREA)
+         
+         self.renderMask=cv2.resize(rotatedHighMask, (newWidth, newHeight), interpolation=cv2.INTER_AREA)
+         
+         self.mask= np.where(self.renderMask >=128, 255, 0).astype(np.uint8)
+         
+        # rotationMatrix[0, 2] += newWidth /2 -tileCenter[0]
+        # rotationMatrix[1, 2] += newHeight /2 -tileCenter[1]
+         
+        # self.tile = cv2.warpAffine(self.tile, rotationMatrix, (newWidth, newHeight), 
+       #  borderMode = cv2.BORDER_REPLICATE)
+         
+        
+          
          #self.mask = cv2.warpAffine(self.mask, rotationMatrix, (newWidth, newHeight), 
                                  #   flags = cv2.INTER_NEAREST,
                                   #  borderMode = cv2.BORDER_CONSTANT, 
@@ -61,19 +92,23 @@ class Tile:
             #                      
         
 
-         rotatedMask = cv2.warpAffine(self.mask, rotationMatrix, (newWidth, newHeight)
-                                      , flags = cv2.INTER_LINEAR, 
-                                      borderMode=cv2.BORDER_CONSTANT, 
-                                      borderValue=0)
+         #rotatedMask = cv2.warpAffine(self.mask, rotationMatrix, (newWidth, newHeight)
+                                    #  , flags = cv2.INTER_NEAREST, 
+                                     # borderMode=cv2.BORDER_CONSTANT, 
+                                    #  borderValue=(0, 0, 0))
          
-         self.mask = np.where(rotatedMask>= 128, 255, 0 ).astype(np.uint8)                 
-              #
-                                  
+         #self.mask = np.where(self.renderMask>= 128, 255, 0 ).astype(np.uint8)          
+     
+         
+         
+
+         
+         
+               
+                                      
          self.orientation = angle
          self.x = int(round(self.x - (newWidth - originalWidth)/ 2))
-         self.y = int(round(self.y - (newHeight - originalHeight)/2))
-              
-              
+         self.y = int(round(self.y - (newHeight - originalHeight)/2))    
              # print("original tile size:", originalWidth, originalHeight)
               
              # print("Rotated boudningbox: ", newWidth, newHeight)
@@ -114,11 +149,12 @@ class Tile:
      rotationMatrix[0, 2] += newWidth /2 - tileCenter[0]
      rotationMatrix[1, 2] += newHeight /2 - tileCenter[1]
      #rotato tile 
-     self.tile = cv2.warpAffine(self.tile, rotationMatrix,  (newWidth, newHeight))
+     self.tile = cv2.warpAffine(self.tile, rotationMatrix,  (newWidth, newHeight), borderMode=cv2.BORDER_REPLICATE)
      
      
-     self.mask = cv2.warpAffine(self.mask, rotationMatrix, (newWidth, newHeight), flags= cv2.INTER_NEAREST, 
-                                borderValue=0)
+     self.renderMask = cv2.warpAffine(self.mask, rotationMatrix, (newWidth, newHeight), flags= cv2.INTER_LINEAR, 
+                                borderMode= cv2.BORDER_CONSTANT, borderValue=0)
+     self.mask=np.where(self.renderMask > 0, 255, 0).astype(np.uint8)
      self.x = int(round(self.x - (newWidth - originalWidth)/2))
      self.y = int(round(self.y - (newHeight - originalHeight)/2))
      
@@ -130,6 +166,8 @@ class Tile:
      self.height =newHeight
      
      self.orientation = angle 
+     
+     
      
      #return tile 
      
@@ -145,6 +183,8 @@ class Tile:
      self.height = height 
      
      self.mask = cv2.resize(self.mask, (width, height), interpolation=cv2.INTER_NEAREST)
+     
+     self.renderMask = cv2.resize(self.renderMask, (width, height), interpolation=cv2.INTER_LINEAR)
      return self.tile 
 
     def getTile(self): 

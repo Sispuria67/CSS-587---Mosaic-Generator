@@ -104,7 +104,18 @@ class GradientVectorFlow:
         for i in range(iterations):
             self.updateVectorFields(mu, step)
         
-      
+     #DEEEELEEEEREEEEEEEEE
+        print("Horizontal field min/max:",
+            np.min(self.horizontalField), np.max(self.horizontalField))
+
+        print("Vertical field min/max:",
+             np.min(self.verticalField), np.max(self.verticalField))
+
+        print("Horizontal field standard deviation:",
+             np.std(self.horizontalField))
+
+        print("Vertical field standard deviation:",
+             np.std(self.verticalField))
            
        
     def calculateEdgeGradients(self):

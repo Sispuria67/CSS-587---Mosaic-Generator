@@ -16,8 +16,11 @@ class TilePlacement:
       imageHeight, imageWidth = self.sourceImage.shape[:2]
       self.occupancyMask = np.zeros((imageHeight, imageWidth), dtype=np.uint8)
       
+    
+    
       
       
+    
       
     def findPostion(self):
         return self.horizontalField, self.verticalField
@@ -41,9 +44,22 @@ class TilePlacement:
     #gvf cector centered on tile
          gvfHorizontal = self.horizontalField[centerVertical, centerHorizontal]
          gvfVertical = self.verticalField[centerVertical, centerHorizontal]
+         
+         
+    #CDELEEEETEEEEEEEEEE
+         if len(self.tilesPlaced) < 10:
+            print("GVF horizontal:", gvfHorizontal)
+            print("GVF vertical:", gvfVertical)
+            print("Calculated angle:", np.degrees(np.arctan2(gvfVertical, gvfHorizontal)))
     
      #formula is theta = arctangent(gy, gx)
          angleOfTile = np.arctan2(gvfVertical, gvfHorizontal)
+         
+         # ADDED: inspect calculated tile angles
+         if len(self.tilesPlaced) < 10:
+            print("Tile center:", centerHorizontal, centerVertical)
+            print("GVF values:", gvfHorizontal, gvfVertical)
+            print("Angle in degrees:", np.degrees(angleOfTile))
     
          tileOrientation = angleOfTile 
          tile.orientation = tileOrientation
@@ -53,28 +69,33 @@ class TilePlacement:
 
 
     def placeTile(self, tile):
-         tileAngle = self.calculateOrientation(self.sourceImage ,tile)
-                 
-         tile.rotateTile(tileAngle)
-         
-         if not self.checkBounds(tile):
+        
+        tileAngle = self.calculateOrientation(self.sourceImage, tile)
+        tile.rotateTile(tileAngle)
+        
+        # ADEELELEEETEEEEEEEEEEEEEEE
+        if len(self.tilesPlaced) < 10:
+          print("Stored orientation:", np.degrees(tile.orientation))
+        
+          
+        if not self.checkBounds(tile):
              self.boundsRejected +=1
              return False
     
     #check if tile overlaps 
-         if self.calculateOverlap(self.sourceImage, tile): 
+        if self.calculateOverlap(self.sourceImage, tile): 
     #if not add
             self.overlapRejected +=1
         
             return False
         
-         rows, columns = np.where(tile.mask > 0)
+        rows, columns = np.where(tile.mask > 0)
          
-         imageX = tile.x + columns 
-         imageY = tile.y + rows 
-         self .occupancyMask[imageY, imageX] = 255 
-         self.tilesPlaced.append(tile)
-         return True 
+        imageX = tile.x + columns 
+        imageY = tile.y + rows 
+        self .occupancyMask[imageY, imageX] = 255 
+        self.tilesPlaced.append(tile)
+        return True 
 
     def calculateOverlap(self, sourceImage, tile):
         
@@ -150,9 +171,13 @@ class TilePlacement:
         
         coverageMask = np.zeros((imageHeight, imageWidth), dtype= np.uint8)
         
+        totalTilePixels = 0
+        
         
         for tile in self.tilesPlaced: 
             rows, columns = np.where(tile.mask > 0 )
+            
+            totalTilePixels+= len(rows)
             imageX = tile.x + columns 
             imageY = tile.y + rows 
             
@@ -167,8 +192,8 @@ class TilePlacement:
             
         coveragePercentage = (coveredPixels/totalPixels) * 100
         
-        print("coevred pizels", coveredPixels)
-        print("total imaeg pixels, ", totalPixels)
+        print("Covered pixels:", coveredPixels)
+        print("total image pixels, ", totalPixels)
             
         return coveragePercentage
         

@@ -56,10 +56,11 @@ class MosaicGenerator:
               
         positions = []    
         
-        for i in range(imageHeight - tileSize +1 ): 
-            for j in range(imageWidth - tileSize + 1 ):
+        for i in range(imageHeight - tileSize +1): 
+            for j in range(imageWidth - tileSize + 1):
                 positions.append((i, j))
-        
+        #random.Random(42)
+        # .shuffle(positions)
        # print("tile size", tileSize)
         
        
@@ -81,6 +82,7 @@ class MosaicGenerator:
                 
                 tileHeight, tileWidth = tileImage.shape[:2]
                 tile =Tile (tileImage, j, i, tileWidth, tileHeight)
+               # tile.orientation = 0
                 attemptedTiles +=1
                 
               
@@ -150,6 +152,8 @@ class MosaicGenerator:
         
         coverage = self.tilePlacement.calculateCoverage()
         print('Image coverage', round(coverage, 2), "%")
+        
+        
         return self.mosaicImage
     
     
@@ -214,7 +218,16 @@ class MosaicGenerator:
                     totalProgressRejected += progressRejected
             
             
-          
+        
+  
+        angles = [tile.orientation for tile in self.tilePlacement.tilesPlaced]
+
+        print("edge tiles placed:", len(angles))
+        print("uniue orientations:", len(np.unique(np.round(angles, 2))))
+        print("min angle:", np.degrees(min(angles)) if angles else 0)
+        print("max angle:", np.degrees(max(angles)) if angles else 0)  
+        
+        
         print("string edge attemos", edgeAttempted)
         print("string edge tiles acept", edgeAccepted)
         print("weak chain attemptss", chainAttempted)
