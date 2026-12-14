@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+import random 
 
 from TileContainer import TileContainer 
 from Tile import Tile 
@@ -41,6 +42,24 @@ class MosaicGenerator:
         attemptedTiles = 0
         acceptedTiles = 0
         
+        
+        
+       # positions = [(i, j) for i in range(imageHeight - tileSize + 1)
+        #for j in range(imageWidth - tileSize + 1)]
+        #random.Random(42).shuffle(positions)
+       # positions = []  
+
+       # for i in range(imageHeight - tileSize + 1,):
+          #  rowOffset = (tileSize // 2) if i % (tileSize * 2) >= tileSize else 0  
+         #   for j in range(rowOffset, imageWidth - tileSize + 1, tileSize):  
+              #  positions.append((i, j))  
+              
+        positions = []    
+        
+        for i in range(imageHeight - tileSize +1 ): 
+            for j in range(imageWidth - tileSize + 1 ):
+                positions.append((i, j))
+        
        # print("tile size", tileSize)
         
        
@@ -50,11 +69,11 @@ class MosaicGenerator:
         #get tile height and width 
        # tileHeight, tileWidth= self.tileImage.shape[:2]
         
-        for i in range(imageHeight - tileSize + 1):
+      #  for i in range(imageHeight - tileSize + 1):
             
             #rowOffset = tileSize //2 if (i //tileSize) %2 else 0 
-            for j in range(imageWidth - tileSize+ 1):
-                
+           # for j in range(imageWidth - tileSize+ 1):
+        for i, j in positions:         
                 tileImage = self.sourceImage[i:i + tileSize, j:j + tileSize].copy()
                # tileX = max(0, j)
                # tileY = i 
@@ -75,7 +94,7 @@ class MosaicGenerator:
        # print("tiles accepted", acceptedTiles)
        # print("tiles rejected", attemptedTiles - acceptedTiles)
         
-        acceptanceRate = (acceptedTiles/attemptedTiles) * 100 
+        acceptanceRate = (acceptedTiles/attemptedTiles) * 100 if attemptedTiles > 0 else 0 
         print("Raster fill Acceptance rate", round(acceptanceRate, 2), "%")
 
     def initializeMosaic(self):
@@ -150,9 +169,9 @@ class MosaicGenerator:
         imageHeight, imageWidth = self.sourceImage.shape[:2]
         
         #limit candidates, prvent too many placment attemps 
-        maxCandidates = ((imageHeight//tileSize) * (imageWidth //tileSize))
+        #maxCandidates = ((imageHeight//tileSize) * (imageWidth //tileSize))
         
-        edgeCoordinates = edgeCoordinates[:maxCandidates]
+       # edgeCoordinates = edgeCoordinates[:maxCandidates]
         
         edgeAttempted = 0 
         edgeAccepted = 0 
@@ -285,7 +304,7 @@ class MosaicGenerator:
                  
                  bestCandidate = None 
                  
-                 bestMagnitude = -np.inf
+                 bestScore = -np.inf
                  
                  for y in range(max(0, predictedY-searchRadius), min(imageHeight, predictedY 
                                           + searchRadius +1)):
@@ -332,9 +351,17 @@ class MosaicGenerator:
                              directionRejected+=1
                              continue
                          
-                         if magnitude > bestMagnitude: 
-                             bestMagnitude = magnitude 
+                         distanceFromPrediction = np.sqrt((x-predictedX) **2+ (y-predictedY) **2)
+                         nomralizedMag = magnitude /(self.gradientFlow.nmsMagnitude.max() + 1e-10)
+                         
+                         candidateScore = nomralizedMag - 0.15 * distanceFromPrediction
+                         
+                         if candidateScore > bestScore:
+                             bestScore = candidateScore
                              bestCandidate = (y, x)
+                        # if magnitude > bestMagnitude: 
+                           #  bestMagnitude = magnitude 
+                            # bestCandidate = (y, x)
                              
                  if bestCandidate is None: 
                         break 
@@ -365,7 +392,7 @@ class MosaicGenerator:
                         if self.placeEdgeTileAt(currentY, currentX, tileSize):
                             
                             accepted+=1
-                        distanceSincePlacement = 0 
+                        distanceSincePlacement -= tileSize 
             
             
              chainLengths.append(chainLength)          

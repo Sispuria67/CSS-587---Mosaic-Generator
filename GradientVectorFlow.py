@@ -93,16 +93,24 @@ class GradientVectorFlow:
         self.calculateEdgeGradients()
         self.getVectorFields()
         
+        initialHorizontal = self.horizontalField.copy()
+        initialVertical = self.verticalField.copy()
+        
+        
         
         
         #need to solve it iterativley 
         
         for i in range(iterations):
             self.updateVectorFields(mu, step)
+        
+      
            
        
     def calculateEdgeGradients(self):
-        edge = cv2.normalize(self.gradientMagnitude, None, 0, 1, cv2.NORM_MINMAX)
+        
+        edgeMagnitude = np.maximum(np.abs(self.gradientX), np.abs(self.gradientY))
+        edge = cv2.normalize(edgeMagnitude, None, 0, 1, cv2.NORM_MINMAX)
         
         self.edgeGradientVertical, self.edgeGradientHorizontal = np.gradient(edge)
     

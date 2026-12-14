@@ -45,7 +45,7 @@ class TilePlacement:
      #formula is theta = arctangent(gy, gx)
          angleOfTile = np.arctan2(gvfVertical, gvfHorizontal)
     
-         tileOrientation = angleOfTile + np.pi /2
+         tileOrientation = angleOfTile 
          tile.orientation = tileOrientation
     
     

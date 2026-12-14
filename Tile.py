@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 
 
+
 class Tile:
     def __init__(self, tile, x, y, width, height):
 
@@ -21,11 +22,11 @@ class Tile:
         #read file 
         self. tile = cv2.imread(file)
         return self.tile 
+    
     def rotateTile(self, angle):
      
      #center of tile 
-    
-     
+
      if self.width == self.height: 
          
      
@@ -33,15 +34,53 @@ class Tile:
          originalHeight = self.height
      
          tileCenter = (self.width/2,  self.height/2 )
-         
          angleDegrees = np.degrees(angle)
+         
          rotationMatrix = cv2.getRotationMatrix2D(tileCenter, angleDegrees, 1.0)
          
-         self.tile = cv2.warpAffine(self.tile, rotationMatrix, (self.width, self.height), 
+        
+         cosValue = abs(rotationMatrix[0, 0])
+         sinValue = abs(rotationMatrix[0, 1])
+         newWidth = int(np.ceil(originalHeight * sinValue + originalWidth 
+                                * cosValue ))
+         newHeight = int(np.ceil(originalHeight * cosValue + originalWidth
+                                 *sinValue))
+         
+         
+         
+         rotationMatrix[0, 2] += newWidth /2 -tileCenter[0]
+         rotationMatrix[1, 2] += newHeight /2 -tileCenter[1]
+         
+         self.tile = cv2.warpAffine(self.tile, rotationMatrix, (newWidth, newHeight), 
          borderMode = cv2.BORDER_REPLICATE)
          
-         self.mask = np.full((self.height, self.width), 255, dtype = np.uint8)
+         #self.mask = cv2.warpAffine(self.mask, rotationMatrix, (newWidth, newHeight), 
+                                 #   flags = cv2.INTER_NEAREST,
+                                  #  borderMode = cv2.BORDER_CONSTANT, 
+                                  #  borderValue=0)
+            #                      
+        
+
+         rotatedMask = cv2.warpAffine(self.mask, rotationMatrix, (newWidth, newHeight)
+                                      , flags = cv2.INTER_LINEAR, 
+                                      borderMode=cv2.BORDER_CONSTANT, 
+                                      borderValue=0)
+         
+         self.mask = np.where(rotatedMask>= 128, 255, 0 ).astype(np.uint8)                 
+              #
+                                  
          self.orientation = angle
+         self.x = int(round(self.x - (newWidth - originalWidth)/ 2))
+         self.y = int(round(self.y - (newHeight - originalHeight)/2))
+              
+              
+             # print("original tile size:", originalWidth, originalHeight)
+              
+             # print("Rotated boudningbox: ", newWidth, newHeight)
+         self.width =newWidth 
+         self.height =newHeight
+         
+
          
          return self.tile 
          

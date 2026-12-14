@@ -6,13 +6,13 @@ class MosaicRender:
     def __init__(self, sourceImage):
         self.sourceImage = sourceImage
         self.outputImage = None
-        self.gap = 1
+        self.gap = 0
        
 
 
     def initalizeCanvas(self):
        # self.outputImage = self.sourceImage.copy()
-        self.outputImage = np.full_like(self.sourceImage, 255)
+        self.outputImage = np.full_like(self.sourceImage, 200)
         return self.outputImage
 
     def renderTile(self, tile):
@@ -56,8 +56,8 @@ class MosaicRender:
      
     
      
-     print("orogina mask shape", tileMask.shape)
-     print("orginal mask pixels", np.count_nonzero(tileMask))
+    # print("orogina mask shape", tileMask.shape)
+    # print("orginal mask pixels", np.count_nonzero(tileMask))
              
      kernel = np.ones((2, 2), np.uint8)
      tileMask = cv2.erode(tileMask, kernel, iterations=self.gap, borderType=cv2.BORDER_CONSTANT, borderValue=0)
@@ -67,8 +67,8 @@ class MosaicRender:
      if np.count_nonzero(tileMask) == 0 : 
          tileMask = originalMask
      
-     print("Gap:", self.gap)
-     print("eroeded mask pixels", np.count_nonzero(tileMask))
+     #print("Gap:", self.gap)
+     #print("eroeded mask pixels", np.count_nonzero(tileMask))
              
      tileRegion = tileImage[tileStartY:tileEndY, tileStartX:tileEndX]
      
@@ -77,6 +77,7 @@ class MosaicRender:
      outputRegion = self.outputImage[startY: endY, startX: endX]
      
      outputRegion[maskRegion > 0] = tileRegion[maskRegion > 0]
+    # outputRegion[:] = tileRegion
     
      #self.outputImage[startY:endY, startX:endX] = tileImage[tileStartY:tileEndY, tileStartX:tileEndX]
      
