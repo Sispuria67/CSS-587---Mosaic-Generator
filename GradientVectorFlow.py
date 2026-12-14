@@ -167,16 +167,16 @@ class GradientVectorFlow:
                     neighbor2 = gvfMagnitude[i, j+1]
                     
                 elif direction < 67.5: 
-                    neighbor1 = gvfMagnitude[i-1, j+1]
-                    neighbor2 = gvfMagnitude[i+1, j-1]
+                    neighbor1 = gvfMagnitude[i-1, j-1]
+                    neighbor2 = gvfMagnitude[i+1, j+1]
                     
                 elif direction < 112.5  :
                     neighbor1  = gvfMagnitude[i-1, j]
                     neighbor2 = gvfMagnitude[i+1,j ] 
                     
                 else: 
-                    neighbor1 = gvfMagnitude [i-1, j-1]
-                    neighbor2 = gvfMagnitude[i + 1, j+1]
+                    neighbor1 = gvfMagnitude [i-1, j+1]
+                    neighbor2 = gvfMagnitude[i + 1, j-1]
                     
                 if current >= neighbor1 and current >= neighbor2: 
                    suppressed[i, j] = current 
@@ -196,7 +196,7 @@ class GradientVectorFlow:
         self.strongEdges = normalizedNMS>= highThreshold
         
         self.weakEdges = ((normalizedNMS >= lowThreshold) & (normalizedNMS < highThreshold))
-                          
+                    
         return self.strongEdges, self.weakEdges                  
                     
         

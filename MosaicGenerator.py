@@ -59,6 +59,7 @@ class MosaicGenerator:
         for i in range(imageHeight - tileSize +1): 
             for j in range(imageWidth - tileSize + 1):
                 positions.append((i, j))
+      
         #random.Random(42)
         # .shuffle(positions)
        # print("tile size", tileSize)
@@ -168,7 +169,7 @@ class MosaicGenerator:
         
         longestChain = 0 
         
-        edgeCoordinates = sorted( edgeCoordinates, key= lambda point:self.gradientFlow.nmsMagnitude[point[0], point[1]],  reverse = True)
+        edgeCoordinates = sorted( edgeCoordinates, key= lambda point:self.gradientFlow.nmsMagnitude[point[0], point[1]],  reverse = False)
        
         imageHeight, imageWidth = self.sourceImage.shape[:2]
         

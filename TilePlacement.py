@@ -194,6 +194,8 @@ class TilePlacement:
         
         print("Covered pixels:", coveredPixels)
         print("total image pixels, ", totalPixels)
+       
+
             
         return coveragePercentage
         
