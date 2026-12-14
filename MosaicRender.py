@@ -6,7 +6,7 @@ class MosaicRender:
     def __init__(self, sourceImage):
         self.sourceImage = sourceImage
         self.outputImage = None
-        self.gap = 0
+        self.gap = 1
        
 
 
@@ -44,17 +44,31 @@ class MosaicRender:
      if startX >= endX or startY >= endY:
         return 
     
+    
+     tileMask = tile.mask 
    
      tileStartX = startX - tileX
      tileStartY = startY - tileY
      tileEndX = tileStartX + (endX - startX)
      tileEndY = tileStartY + (endY -startY)
      
-     tileMask = tile.mask 
-             
-     kernel = np.ones((3, 3), np.uint8)
-     tileMask = cv2.erode(tileMask, kernel, iterations=self.gap)
+     originalMask = tileMask.copy()
      
+    
+     
+     print("orogina mask shape", tileMask.shape)
+     print("orginal mask pixels", np.count_nonzero(tileMask))
+             
+     kernel = np.ones((2, 2), np.uint8)
+     tileMask = cv2.erode(tileMask, kernel, iterations=self.gap, borderType=cv2.BORDER_CONSTANT, borderValue=0)
+     
+    
+     
+     if np.count_nonzero(tileMask) == 0 : 
+         tileMask = originalMask
+     
+     print("Gap:", self.gap)
+     print("eroeded mask pixels", np.count_nonzero(tileMask))
              
      tileRegion = tileImage[tileStartY:tileEndY, tileStartX:tileEndX]
      

@@ -14,6 +14,9 @@ class GradientVectorFlow:
        self.edgeGradientHorizontal = None
        self.edgeGradientVertical = None
        self.gvfDirection = None
+       self.nmsMagnitude = None 
+       self.strongEdges = None 
+       self.weakEdges = None 
        
 
   #calculate x and y gradients 
@@ -117,41 +120,103 @@ class GradientVectorFlow:
 
     def getGVFDirection(self):
         return self.gvfDirection
+    
+    def nonMaximumSuppression(self):
+        #cac]lcuate magnituse
+        gvfMagnitude = np.sqrt(self.horizontalField **2 + self.verticalField **2)
+        
+        #degree of gvf field 
+        angle = np.degrees(np.arctan2(self.verticalField, self.horizontalField))
+        
+        #convert nagevtice angles 
+        angle = (angle + 180) % 180
+        
+        height, width = gvfMagnitude.shape
+        suppressed = np.zeros((height, width), dtype = np.float64)
+        
+        
+        #loop throufh each pixel 
+        for i in range (1, height -1):
+            for j in range (1, width -1):
+                
+                direction = angle [i, j]
+                current = gvfMagnitude[i, j]
+                
+                #select neighboring pixels in gvf direction 
+                if direction <22.5 or direction >= 157.5:
+                    neighbor1 = gvfMagnitude[i, j-1]
+                    neighbor2 = gvfMagnitude[i, j+1]
+                    
+                elif direction < 67.5: 
+                    neighbor1 = gvfMagnitude[i-1, j+1]
+                    neighbor2 = gvfMagnitude[i+1, j-1]
+                    
+                elif direction < 112.5  :
+                    neighbor1  = gvfMagnitude[i-1, j]
+                    neighbor2 = gvfMagnitude[i+1,j ] 
+                    
+                else: 
+                    neighbor1 = gvfMagnitude [i-1, j-1]
+                    neighbor2 = gvfMagnitude[i + 1, j+1]
+                    
+                if current >= neighbor1 and current >= neighbor2: 
+                   suppressed[i, j] = current 
+                
+        self.nmsMagnitude = suppressed
+        return self.nmsMagnitude             
+                    
+    def applyThresholds(self, highThreshold = 0.20, lowThreshold = 0.10)  :    
+        if self.nmsMagnitude is None: 
+            raise ArithmeticError
+        
+        normalizedNMS = cv2.normalize(self.nmsMagnitude, None, 0, 1, cv2.NORM_MINMAX)
+        
+        if highThreshold <= lowThreshold: 
+            raise ValueError
+        
+        self.strongEdges = normalizedNMS>= highThreshold
+        
+        self.weakEdges = ((normalizedNMS >= lowThreshold) & (normalizedNMS < highThreshold))
+                          
+        return self.strongEdges, self.weakEdges                  
+                    
+        
+
 
 
 # main mehtod to run 
 
   # Testing input image 
-img = cv2.imread("Assets/Images/lena.jpg")
+#img = cv2.imread("Assets/Images/lena.jpg")
 
 
      #convert img grayscle, 0 for gray 
-gray_image = cv2.imread("Assets/Images/lena.jpg", 0)
+#gray_image = cv2.imread("Assets/Images/lena.jpg", 0)
 
 
 
 
 
 
-cv2.imshow("image", gray_image)
+#cv2.imshow("image", gray_image)
 #cv2.waitKey(0)
 
 
 
-gvf =GradientVectorFlow(gray_image)
+#gvf =GradientVectorFlow(gray_image)
 
 
 #test gradients 
-gvf.computeGradient()
+#gvf.computeGradient()
 
-gvf.calculateGradientMagnitude()
+#gvf.calculateGradientMagnitude()
 
 #run gvf
-gvf.gvfAlgorithm()
+#gvf.gvfAlgorithm()
 
-gvf.calculateDirection()
+#gvf.calculateDirection()
 
-gvf.calculateGVFDirection()
+#gvf.calculateGVFDirection()
 
 #cv2.imshow("gradoient vertical", gvf.gradientY)
 #cv2.imshow("gradoient horizonatal", gvf.gradientX)
@@ -159,15 +224,15 @@ gvf.calculateGVFDirection()
 
 
 #test magnitude
-gvfMagnitude = np.sqrt(np.power(gvf.horizontalField, 2) + np.power(gvf.verticalField, 2))
+#gvfMagnitude = np.sqrt(np.power(gvf.horizontalField, 2) + np.power(gvf.verticalField, 2))
 #cv2.imshow("gradoient magnitude", gvf.gradientMagnitude)
 
-gvfOutput = cv2.normalize (gvfMagnitude, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+#gvfOutput = cv2.normalize (gvfMagnitude, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
 
-directionOutput = cv2.normalize(gvf.getGradientDirection(), None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+#directionOutput = cv2.normalize(gvf.getGradientDirection(), None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
 
-gvfDirectionOutput =  cv2.normalize(gvf.getGVFDirection
-                                    (), None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+#gvfDirectionOutput =  cv2.normalize(gvf.getGVFDirection
+                                    #(), None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
 
 #test direction 
 #gvf.calculateDirection()

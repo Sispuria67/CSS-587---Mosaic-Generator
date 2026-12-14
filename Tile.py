@@ -26,18 +26,38 @@ class Tile:
      #center of tile 
     
      
+     if self.width == self.height: 
+         
      
-     angleDegrees = np.degrees(angle)
+         originalWidth = self.width
+         originalHeight = self.height
      
-     originalWidth = self.width
-     originalHeight = self.height
-     
-     tileCenter = (originalWidth/2,  originalHeight/2 )
+         tileCenter = (self.width/2,  self.height/2 )
+         
+         angleDegrees = np.degrees(angle)
+         rotationMatrix = cv2.getRotationMatrix2D(tileCenter, angleDegrees, 1.0)
+         
+         self.tile = cv2.warpAffine(self.tile, rotationMatrix, (self.width, self.height), 
+         borderMode = cv2.BORDER_REPLICATE)
+         
+         self.mask = np.full((self.height, self.width), 255, dtype = np.uint8)
+         self.orientation = angle
+         
+         return self.tile 
+         
+        #rotationMatrix = cv2.getRotationMatrix2D(tileCenter, angleDegrees, 1.0 )
+              
+        
      
      #rotate 
     # self.tile = cv2.rotate(self.tile, cv2.ROTATE_90_CLOCKWISE)
      
      #rotation matrix 
+     
+     angleDegrees = np.degrees(angle)
+     tileCenter = (self.width/2,  self.height/2 )
+     originalWidth = self.width
+     originalHeight = self.height
      
      rotationMatrix = cv2.getRotationMatrix2D(tileCenter, angleDegrees, 1.0 )
      
@@ -60,10 +80,14 @@ class Tile:
      
      self.mask = cv2.warpAffine(self.mask, rotationMatrix, (newWidth, newHeight), flags= cv2.INTER_NEAREST, 
                                 borderValue=0)
-     self.x -= (newWidth - originalWidth)//2
-     self.y -= (newHeight - originalHeight)//2
+     self.x = int(round(self.x - (newWidth - originalWidth)/2))
+     self.y = int(round(self.y - (newHeight - originalHeight)/2))
      
-     self.width = newWidth 
+     
+    # print("original tile size:", originalWidth, originalHeight)
+     
+    # print("Rotated boudningbox: ", newWidth, newHeight)
+     self.width =newWidth 
      self.height =newHeight
      
      self.orientation = angle 
@@ -81,7 +105,7 @@ class Tile:
      self.width = width 
      self.height = height 
      
-     self.mask = cv2.resize(self.masl, (width, height), interpolation=cv2.INTER_NEAREST)
+     self.mask = cv2.resize(self.mask, (width, height), interpolation=cv2.INTER_NEAREST)
      return self.tile 
 
     def getTile(self): 

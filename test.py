@@ -24,7 +24,18 @@ generate = MosaicGenerator(None)
 
 #check GVF field 
 generate.loadImage()
-mosaic = generate.generateMosaic(2)
+mosaic = generate.generateMosaic(tileSize = 5)
+
+generate.gradientFlow.nonMaximumSuppression()
+
+strongEdges, weakEdges = generate.gradientFlow.applyThresholds()
+
+strongDi = (strongEdges * 255).astype(np.uint8)
+weakDi = (weakEdges * 255).astype(np.uint8)
+
+cv2.imshow("Strong edge", strongDi)
+cv2.imshow("Weak edges", weakDi)
+
 
 horizontalField = generate.gradientFlow.horizontalField
 
@@ -68,6 +79,11 @@ for i in range(min(10, generate.tileContainer.getTileCount())):
           # "tile orienation", round(np.degrees(tile.orientation), 2))
     
 #cv2.imshow("GVF field", gvfImage)
+
+nmsDisplay = cv2.normalize(generate.gradientFlow.nmsMagnitude, None, 0, 255, 
+                           cv2.NORM_MINMAX).astype(np.uint8)
+
+cv2.imshow("GVF non max", nmsDisplay)
 
 
 print("tiles accepted", generate.tileContainer.getTileCount())
