@@ -26,7 +26,7 @@ class MosaicGenerator:
 
 
     def loadImage(self):
-     img = cv2.imread("Assets/Images/Palermo.jpg")
+     img = cv2.imread("Assets/Images/bothell.jpg")
      resized = cv2.resize(img, (667, 667), interpolation = cv2.INTER_CUBIC)
      self.sourceImage = (resized)
      
