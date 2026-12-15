@@ -84,6 +84,7 @@ class MosaicRender:
      renderMaskRegion = tile.renderMask[tileStartY: tileEndY, tileStartX:tileEndX]
      
      alpha = renderMaskRegion.astype(np.float32)/255.0   
+    # alpha=(maskRegion >0 ).astype(np.float32)
      
      blended= (tileRegion.astype(np.float32) * alpha[:, :, None] + outputRegion.astype(np.float32) *
                (1.0 -alpha[:, :, None]))

@@ -26,15 +26,15 @@ generate = MosaicGenerator(None)
 generate.loadImage()
 mosaic = generate.generateMosaic(tileSize = 5)
 
-generate.gradientFlow.nonMaximumSuppression()
+#generate.gradientFlow.nonMaximumSuppression()
 
-strongEdges, weakEdges = generate.gradientFlow.applyThresholds()
+#strongEdges, weakEdges = generate.gradientFlow.applyThresholds()
 
-strongDi = (strongEdges * 255).astype(np.uint8)
-weakDi = (weakEdges * 255).astype(np.uint8)
+#strongDi = (strongEdges * 255).astype(np.uint8)
+#weakDi = (weakEdges * 255).astype(np.uint8)
 
-cv2.imshow("Strong edge", strongDi)
-cv2.imshow("Weak edges", weakDi)
+#cv2.imshow("Strong edge", strongDi)
+#cv2.imshow("Weak edges", weakDi)
 
 
 horizontalField = generate.gradientFlow.horizontalField
@@ -90,7 +90,7 @@ print("tiles accepted", generate.tileContainer.getTileCount())
 print("tiles rejected", generate.tilePlacement.overlapRejected)
 
 print("tiles attemperd", generate.tileContainer.getTileCount() + 
-      generate.tilePlacement.overlapRejected)
+      generate.tilePlacement.overlapRejected + generate.tilePlacement.boundsRejected)
 
 
 #print("Tiles placed", generate.tileContainer.getTileCount())
@@ -185,6 +185,16 @@ cv2.imshow("mosaic image", mosaic)
 
 
 #cv2.imshow("Origianl", generate.sourceImage)
+
+totalTilePixels =sum(np.count_nonzero(tile.mask >0 )
+                      for tile in generate.tilePlacement.tilesPlaced)
+
+coveredPixels = generate.tilePlacement.calculateCoverage()
+
+coveredPixelCount =  round(coveredPixels/100 * imageHeight *imageWidth)
+
+print("total indicual ile pixels:", totalTilePixels)
+print("overlap diference:", totalTilePixels -coveredPixelCount)
 
 print ("container count", generate.tileContainer.getTileCount())
 print("placement count", len(generate.tilePlacement.tilesPlaced))

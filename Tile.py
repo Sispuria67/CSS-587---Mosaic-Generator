@@ -75,7 +75,7 @@ class Tile:
          
          self.renderMask=cv2.resize(rotatedHighMask, (newWidth, newHeight), interpolation=cv2.INTER_AREA)
          
-         self.mask= np.where(self.renderMask >=128, 255, 0).astype(np.uint8)
+         self.mask= np.where(self.renderMask >128, 255, 0).astype(np.uint8)
          
         # rotationMatrix[0, 2] += newWidth /2 -tileCenter[0]
         # rotationMatrix[1, 2] += newHeight /2 -tileCenter[1]
@@ -154,7 +154,7 @@ class Tile:
      
      self.renderMask = cv2.warpAffine(self.mask, rotationMatrix, (newWidth, newHeight), flags= cv2.INTER_LINEAR, 
                                 borderMode= cv2.BORDER_CONSTANT, borderValue=0)
-     self.mask=np.where(self.renderMask > 0, 255, 0).astype(np.uint8)
+     self.mask=np.where(self.renderMask > 128, 255, 0).astype(np.uint8)
      self.x = int(round(self.x - (newWidth - originalWidth)/2))
      self.y = int(round(self.y - (newHeight - originalHeight)/2))
      

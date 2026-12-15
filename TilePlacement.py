@@ -12,13 +12,10 @@ class TilePlacement:
       
       self.boundsRejected = 0 
       self.overlapRejected  =0 
+      self.overlappingPixelRejected=0
       
       imageHeight, imageWidth = self.sourceImage.shape[:2]
       self.occupancyMask = np.zeros((imageHeight, imageWidth), dtype=np.uint8)
-      
-    
-    
-      
       
     
       
@@ -46,20 +43,16 @@ class TilePlacement:
          gvfVertical = self.verticalField[centerVertical, centerHorizontal]
          
          
-    #CDELEEEETEEEEEEEEEE
-         if len(self.tilesPlaced) < 10:
-            print("GVF horizontal:", gvfHorizontal)
-            print("GVF vertical:", gvfVertical)
-            print("Calculated angle:", np.degrees(np.arctan2(gvfVertical, gvfHorizontal)))
-    
+
      #formula is theta = arctangent(gy, gx)
-         angleOfTile = np.arctan2(gvfVertical, gvfHorizontal)
+         #angleOfTile = np.arctan2(gvfVertical, gvfHorizontal) 
+         angleOfTile = np.arctan2(gvfVertical, gvfHorizontal) + np.pi/2
          
-         # ADDED: inspect calculated tile angles
-         if len(self.tilesPlaced) < 10:
-            print("Tile center:", centerHorizontal, centerVertical)
-            print("GVF values:", gvfHorizontal, gvfVertical)
-            print("Angle in degrees:", np.degrees(angleOfTile))
+         
+        # if len(self.tilesPlaced) < 10:
+           # print("Tile center:", centerHorizontal, centerVertical)
+           # print("GVF values:", gvfHorizontal, gvfVertical)
+          #  print("Angle in degrees:", np.degrees(angleOfTile))
     
          tileOrientation = angleOfTile 
          tile.orientation = tileOrientation
@@ -72,12 +65,9 @@ class TilePlacement:
         
         tileAngle = self.calculateOrientation(self.sourceImage, tile)
         tile.rotateTile(tileAngle)
+    
         
-        # ADEELELEEETEEEEEEEEEEEEEEE
-        if len(self.tilesPlaced) < 10:
-          print("Stored orientation:", np.degrees(tile.orientation))
         
-          
         if not self.checkBounds(tile):
              self.boundsRejected +=1
              return False
@@ -114,7 +104,19 @@ class TilePlacement:
         imageY = tile.y + rows
         
         overlappingPixels = np.any (self.occupancyMask[imageY, imageX] > 0 )
+        
+        imageHeight, imageWidth = self.occupancyMask.shape
+        valid=((imageX >= 0) & (imageX <imageWidth) &
+               (imageY >= 0) &(imageY <imageHeight))
+        
+        #reject out of bounds pixesl
+        if not np.all(valid):
+            return True 
+        
+        overlappingPixels= np.any(self.occupancyMask[imageY, imageX] >0)
        
+        if overlappingPixels: 
+            self.overlappingPixelRejected+=1
         
         
         #if totalTilePixels ==0: 

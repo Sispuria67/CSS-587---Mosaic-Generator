@@ -26,7 +26,9 @@ class MosaicGenerator:
 
 
     def loadImage(self):
-     self.sourceImage = cv2.imread("Assets/Images/lena.jpg")
+     img = cv2.imread("Assets/Images/Palermo.jpg")
+     resized = cv2.resize(img, (667, 667), interpolation = cv2.INTER_CUBIC)
+     self.sourceImage = (resized)
      
     
 
@@ -93,9 +95,9 @@ class MosaicGenerator:
                 if self.tilePlacement.placeTile(tile):
                     self.tileContainer.addTiles(tile)
                     acceptedTiles +=1
-       # print("tiles attemp", attemptedTiles)
-       # print("tiles accepted", acceptedTiles)
-       # print("tiles rejected", attemptedTiles - acceptedTiles)
+        print("raster attemp", attemptedTiles)
+        print("raster accepted", acceptedTiles)
+        print("rasters rejected", attemptedTiles - acceptedTiles)
         
         acceptanceRate = (acceptedTiles/attemptedTiles) * 100 if attemptedTiles > 0 else 0 
         print("Raster fill Acceptance rate", round(acceptanceRate, 2), "%")
@@ -128,11 +130,15 @@ class MosaicGenerator:
         #render 
         self.renderer = MosaicRender(self.sourceImage)
 
+#5x5 tile size
     def generateMosaic(self, tileSize = 5): 
         self.initializeMosaic()
   
         
         self.createEdgeTiles(tileSize)
+        edgeCoverage=self.tilePlacement.calculateCoverage()
+        print("edge stage coverage", edgeCoverage)
+        print("edge stage tile coutn", len(self.tilePlacement.tilesPlaced))
         
         print("container after egde place", self.tileContainer.getTileCount())
     
@@ -140,7 +146,14 @@ class MosaicGenerator:
         boundsBefore = self.tilePlacement.boundsRejected
         overlapBefore = self.tilePlacement.overlapRejected
         
+      #  self.tilePlacement.printAvailableSpace()
+        
+        
         self.createTiles(tileSize)
+        
+        
+        
+       # self.tilePlacement.saveAvailableSpace()
         
         print("raser boudns rejected", self.tilePlacement.boundsRejected - boundsBefore)
         print("raster overlp rejected", self.tilePlacement.overlapRejected -overlapBefore)
@@ -150,8 +163,10 @@ class MosaicGenerator:
         
         
         self.mosaicImage = self.renderer.renderMosaic(self.tileContainer)
+        #self.tilePlacement.calculateFractionalOverlap()
         
         coverage = self.tilePlacement.calculateCoverage()
+      #  self.tilePlacement.calculateFractionalCoverage()
         print('Image coverage', round(coverage, 2), "%")
         
         
@@ -169,7 +184,7 @@ class MosaicGenerator:
         
         longestChain = 0 
         
-        edgeCoordinates = sorted( edgeCoordinates, key= lambda point:self.gradientFlow.nmsMagnitude[point[0], point[1]],  reverse = False)
+        edgeCoordinates = sorted( edgeCoordinates, key= lambda point:self.gradientFlow.nmsMagnitude[point[0], point[1]],  reverse = True)
        
         imageHeight, imageWidth = self.sourceImage.shape[:2]
         
@@ -245,9 +260,9 @@ class MosaicGenerator:
         print("edged attempt", edgeAttempted)
         print("edges accepted", edgeAccepted)
         
-        print("Chain length distru:")
-        for length in range(0, max(allChainLengths, default= 0) +1):
-            print("length", length, allChainLengths.count(length))
+       # print("Chain length distru:")
+        #for length in range(0, max(allChainLengths, default= 0) +1):
+            #print("length", length, allChainLengths.count(length))
     
     
     def placeEdgeTileAt(self, centerY, centerX, tileSize): 
