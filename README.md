@@ -52,7 +52,11 @@ The project is organized into the following Python files:
 | `TilePlacement.py` | Handles tile orientation, placement, boundary checks, and overlap detection. |
 | `MosaicRender.py` | Renders the accepted tiles into the final mosaic image. |
 | `MosaicGenerator.py` | Coordinates preprocessing, edge-based placement, raster filling, and rendering. |
+<<<<<<< HEAD
 | `Main.py` | Runs the mosaic generator and displays and saves the results. |
+=======
+| `test.py` | Runs the mosaic generator and displays and saves the results. |
+>>>>>>> dd88fc07c45bc77ad62b2ec3ce5690fc9c5665fe
 
 ## Requirements
 
@@ -73,7 +77,11 @@ pip install opencv-python numpy
 The input image is loaded from:
 
 ```text
+<<<<<<< HEAD
 Assets/Images/Lena.jpg
+=======
+Assets/Images/Palermo.jpg
+>>>>>>> dd88fc07c45bc77ad62b2ec3ce5690fc9c5665fe
 ```
 
 Make sure the image exists at this location before running the program.
@@ -83,7 +91,11 @@ The implementation uses the input image at its original resolution.
 ## Running the Project
 
 1. Make sure Python and the required libraries are installed.
+<<<<<<< HEAD
 2. Verify that the input image is located in `Assets/Images/Lena.jpg`.
+=======
+2. Verify that the input image is located in `Assets/Images/Palermo.jpg`.
+>>>>>>> dd88fc07c45bc77ad62b2ec3ce5690fc9c5665fe
 3. Open a terminal in the project directory.
 4. Run:
 
