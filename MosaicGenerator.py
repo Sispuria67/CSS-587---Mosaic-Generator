@@ -26,8 +26,10 @@ class MosaicGenerator:
 
 
     def loadImage(self):
-     img = cv2.imread("Assets/Images/bothell.jpg")
+     img = cv2.imread("Assets/Images/Lena.jpg")
      resized = cv2.resize(img, (667, 667), interpolation = cv2.INTER_CUBIC)
+     if img is None:
+         raise FileNotFoundError ("Could not load image.")
      self.sourceImage = (resized)
      
     
@@ -46,37 +48,14 @@ class MosaicGenerator:
         
         
         
-       # positions = [(i, j) for i in range(imageHeight - tileSize + 1)
-        #for j in range(imageWidth - tileSize + 1)]
-        #random.Random(42).shuffle(positions)
-       # positions = []  
-
-       # for i in range(imageHeight - tileSize + 1,):
-          #  rowOffset = (tileSize // 2) if i % (tileSize * 2) >= tileSize else 0  
-         #   for j in range(rowOffset, imageWidth - tileSize + 1, tileSize):  
-              #  positions.append((i, j))  
-              
+     
         positions = []    
         
         for i in range(imageHeight - tileSize +1): 
             for j in range(imageWidth - tileSize + 1):
                 positions.append((i, j))
       
-        #random.Random(42)
-        # .shuffle(positions)
-       # print("tile size", tileSize)
-        
        
-        
-        print("tile size:", tileSize)
-        
-        #get tile height and width 
-       # tileHeight, tileWidth= self.tileImage.shape[:2]
-        
-      #  for i in range(imageHeight - tileSize + 1):
-            
-            #rowOffset = tileSize //2 if (i //tileSize) %2 else 0 
-           # for j in range(imageWidth - tileSize+ 1):
         for i, j in positions:         
                 tileImage = self.sourceImage[i:i + tileSize, j:j + tileSize].copy()
                # tileX = max(0, j)
@@ -95,9 +74,9 @@ class MosaicGenerator:
                 if self.tilePlacement.placeTile(tile):
                     self.tileContainer.addTiles(tile)
                     acceptedTiles +=1
-        print("raster attemp", attemptedTiles)
-        print("raster accepted", acceptedTiles)
-        print("rasters rejected", attemptedTiles - acceptedTiles)
+        print("Raster Attempted:", attemptedTiles)
+        print("Raster Accepted", acceptedTiles)
+        print("Rasters Rejected", attemptedTiles - acceptedTiles)
         
         acceptanceRate = (acceptedTiles/attemptedTiles) * 100 if attemptedTiles > 0 else 0 
         print("Raster fill Acceptance rate", round(acceptanceRate, 2), "%")
@@ -130,36 +109,27 @@ class MosaicGenerator:
         #render 
         self.renderer = MosaicRender(self.sourceImage)
 
-#5x5 tile size
+#5x5 tile size set as default 
     def generateMosaic(self, tileSize = 5): 
         self.initializeMosaic()
   
         
         self.createEdgeTiles(tileSize)
         edgeCoverage=self.tilePlacement.calculateCoverage()
-        print("edge stage coverage", edgeCoverage)
-        print("edge stage tile coutn", len(self.tilePlacement.tilesPlaced))
-        
-        print("container after egde place", self.tileContainer.getTileCount())
+      
     
         
         boundsBefore = self.tilePlacement.boundsRejected
         overlapBefore = self.tilePlacement.overlapRejected
         
-      #  self.tilePlacement.printAvailableSpace()
+     
         
         
         self.createTiles(tileSize)
         
         
         
-       # self.tilePlacement.saveAvailableSpace()
-        
-        print("raser boudns rejected", self.tilePlacement.boundsRejected - boundsBefore)
-        print("raster overlp rejected", self.tilePlacement.overlapRejected -overlapBefore)
-        print("contianer afte raster fil",self.tileContainer.getTileCount() )
-        
-        print("Pplacement lsit cout", len(self.tilePlacement.tilesPlaced))
+      
         
         
         self.mosaicImage = self.renderer.renderMosaic(self.tileContainer)
@@ -238,32 +208,6 @@ class MosaicGenerator:
   
         angles = [tile.orientation for tile in self.tilePlacement.tilesPlaced]
 
-        print("edge tiles placed:", len(angles))
-        print("uniue orientations:", len(np.unique(np.round(angles, 2))))
-        print("min angle:", np.degrees(min(angles)) if angles else 0)
-        print("max angle:", np.degrees(max(angles)) if angles else 0)  
-        
-        
-        print("string edge attemos", edgeAttempted)
-        print("string edge tiles acept", edgeAccepted)
-        print("weak chain attemptss", chainAttempted)
-        print("weak chain tiles accepted", chainAccepted)
-        
-        print("direction rejected", totalDirectionRejected)
-        print("progres rejcted",totalProgressRejected)
-        print("local max reject", totalMaximumRejected)
-        
-        print("total weak edge pixels traced, ", totalChainLength)
-        print("longest chain lenth", longestChain)
-                                    
-                            
-        print("edged attempt", edgeAttempted)
-        print("edges accepted", edgeAccepted)
-        
-       # print("Chain length distru:")
-        #for length in range(0, max(allChainLengths, default= 0) +1):
-            #print("length", length, allChainLengths.count(length))
-    
     
     def placeEdgeTileAt(self, centerY, centerX, tileSize): 
         
@@ -472,10 +416,10 @@ class MosaicGenerator:
         saved =  cv2.imwrite("FinalMosaic.jpg", self.mosaicImage)
         
         if saved : 
-            print("mosaci saved")
+            print("Mosaic saved")
             return True
             
         else: 
-            print("mosaic not saved")
+            print("Mosaic not saved")
             return False 
             

@@ -44,15 +44,11 @@ class TilePlacement:
          
          
 
-     #formula is theta = arctangent(gy, gx)
-         #angleOfTile = np.arctan2(gvfVertical, gvfHorizontal) 
+    
          angleOfTile = np.arctan2(gvfVertical, gvfHorizontal) + np.pi/2
          
          
-        # if len(self.tilesPlaced) < 10:
-           # print("Tile center:", centerHorizontal, centerVertical)
-           # print("GVF values:", gvfHorizontal, gvfVertical)
-          #  print("Angle in degrees:", np.degrees(angleOfTile))
+       
     
          tileOrientation = angleOfTile 
          tile.orientation = tileOrientation
@@ -194,8 +190,8 @@ class TilePlacement:
             
         coveragePercentage = (coveredPixels/totalPixels) * 100
         
-        print("Covered pixels:", coveredPixels)
-        print("total image pixels, ", totalPixels)
+        print("Covered Pixels:", coveredPixels)
+        print("Total Image Pixels, ", totalPixels)
        
 
             

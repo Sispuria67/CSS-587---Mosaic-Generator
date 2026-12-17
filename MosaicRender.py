@@ -52,25 +52,6 @@ class MosaicRender:
      tileEndX = tileStartX + (endX - startX)
      tileEndY = tileStartY + (endY -startY)
      
-    # originalMask = tileMask.copy()
-     
-    
-     
-    # print("orogina mask shape", tileMask.shape)
-    # print("orginal mask pixels", np.count_nonzero(tileMask))
-             
-   #  kernel = np.ones((2, 2), np.uint8)
-    # tileMask = cv2.erode(tileMask, kernel, iterations=self.gap, borderType=cv2.BORDER_CONSTANT, borderValue=0)
-     
-    
-     
-    # if np.count_nonzero(tileMask) == 0 : 
-       #  tileMask = originalMask
-     
-     #print("Gap:", self.gap)
-     #print("eroeded mask pixels", np.count_nonzero(tileMask))
-     
-  
              
      tileRegion = tileImage[tileStartY:tileEndY, tileStartX:tileEndX]
      

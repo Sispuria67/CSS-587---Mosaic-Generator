@@ -6,12 +6,8 @@ class TileContainer:
       
       def __init__(self):
         self.tiles = []
-       # self.tileOrientation 
-       
-    
-      #  self.tilePosition
-        
-      
+
+
       def addTiles(self, tiles): 
             self.tiles.append(tiles)
 
