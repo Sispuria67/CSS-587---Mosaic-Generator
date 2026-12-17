@@ -52,11 +52,7 @@ The project is organized into the following Python files:
 | `TilePlacement.py` | Handles tile orientation, placement, boundary checks, and overlap detection. |
 | `MosaicRender.py` | Renders the accepted tiles into the final mosaic image. |
 | `MosaicGenerator.py` | Coordinates preprocessing, edge-based placement, raster filling, and rendering. |
-<<<<<<< HEAD
 | `Main.py` | Runs the mosaic generator and displays and saves the results. |
-=======
-| `test.py` | Runs the mosaic generator and displays and saves the results. |
->>>>>>> dd88fc07c45bc77ad62b2ec3ce5690fc9c5665fe
 
 ## Requirements
 
