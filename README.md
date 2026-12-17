@@ -1,134 +1,151 @@
-LEAN PCOS CLASSIFICATION AND SENSITIVITY ANALYSIS
-==================================================
+# Artificial Mosaic Generation Using Gradient Vector Flow
 
-1. PROJECT OVERVIEW
--------------------
+## Project Overview
 
-This project investigates whether machine learning models have different abilities to identify PCOS-positive patients across lower-BMI and higher-BMI subgroups.
+This project implements an artificial mosaic generation technique based on the research paper **"A Novel Artificial Mosaic Generation Technique Driven by Local Gradient Analysis"** by Battiato et al. (2008).
 
-The primary research question is:
+The goal is to generate a mosaic representation of an input image using small, non-overlapping rectangular tiles. Tile placement and orientation are guided by image gradients and Gradient Vector Flow (GVF), helping preserve important image edges and structures.
 
-Do PCOS classification models have lower sensitivity for patients with lower BMI, and does removing BMI-related or body-size features affect the sensitivity difference between BMI subgroups?
+The implementation uses Python, OpenCV, and NumPy.
 
-Two machine learning classifiers are evaluated:
+## Algorithm Overview
 
-- Random Forest
-- Logistic Regression
+The mosaic generation process consists of the following stages:
 
-Each classifier is evaluated using three feature configurations:
+1. **Image Preprocessing**
+   - Load the input image.
+   - Convert the image to grayscale.
+   - Apply histogram equalization.
+   - Calculate image gradients using the Roberts Cross operator.
 
-1. All features: Uses all 41 available features.
-2. Without BMI: Removes the BMI feature, leaving 40 features.
-3. Without body features: Removes six body-size measurements, leaving 35 features.
+2. **Gradient Vector Flow**
+   - Calculate the Gradient Vector Flow field from the image gradients.
+   - Use the GVF field to determine tile orientations.
+   - Calculate gradient magnitude and direction.
 
-The project compares model performance using overall accuracy, sensitivity, false negative rate (FNR), specificity, precision, ROC-AUC, and average precision.
+3. **Edge-Based Tile Placement**
+   - Apply non-maximum suppression to identify local gradient maxima.
+   - Use strong and weak edge thresholds to identify important image structures.
+   - Sort strong edge locations by gradient magnitude.
+   - Place tiles along strong edges and trace connected weak-edge locations.
+   - Reject placements that overlap existing tiles or fall outside the image boundaries.
 
+4. **Raster-Based Tile Placement**
+   - Scan the image from left to right and top to bottom.
+   - Attempt to place additional tiles in available areas.
+   - Use the local GVF field to determine tile orientation.
+   - Reject overlapping or out-of-bounds placements.
 
-2. DATASET
-----------
+5. **Mosaic Rendering**
+   - Combine the accepted tiles into the final mosaic.
+   - Display unoccupied areas using a gray background to make the gaps visible.
 
-Dataset name: PCOS_data.csv
-Source: Kaggle, uploaded by Prasoon Kottarathil.
+## Project Structure
 
-The dataset contains 541 patient records and clinical, demographic, and symptom-related features. The target variable is PCOS (Y/N).
+The project is organized into the following Python files:
 
-BMI SUBGROUP DEFINITIONS
+| File | Description |
+|---|---|
+| `GradientVectorFlow.py` | Calculates image gradients and the Gradient Vector Flow field. |
+| `Tile.py` | Represents an individual tile, including its position, dimensions, orientation, and mask. |
+| `TileContainer.py` | Stores and manages accepted tiles. |
+| `TilePlacement.py` | Handles tile orientation, placement, boundary checks, and overlap detection. |
+| `MosaicRender.py` | Renders the accepted tiles into the final mosaic image. |
+| `MosaicGenerator.py` | Coordinates preprocessing, edge-based placement, raster filling, and rendering. |
+| `test.py` | Runs the mosaic generator and displays and saves the results. |
 
-Patients are separated into two groups using a BMI threshold of 25:
+## Requirements
 
-- Lower BMI: BMI below 25.
-- Higher BMI: BMI greater than or equal to 25.
+The project requires Python and the following libraries:
 
-Dataset subgroup distribution:
+- Python 3
+- OpenCV (`opencv-python`)
+- NumPy
 
-Lower BMI (<25):
-- Total patients: 311
-- PCOS-positive patients: 83
+Install the required libraries using:
 
-Higher BMI (>=25):
-- Total patients: 230
-- PCOS-positive patients: 94
+```bash
+pip install opencv-python numpy
+```
 
-Total:
-- Total patients: 541
-- PCOS-positive patients: 177
+## Input Image
 
-Note: These are analytical BMI subgroups. A BMI below 25 does not independently establish a clinical diagnosis of Lean PCOS.
+The input image is loaded from:
 
-REMOVED BODY-SIZE FEATURES
+```text
+Assets/Images/Palermo.jpg
+```
 
-The following six features are removed in the without-body-features configuration:
+Make sure the image exists at this location before running the program.
 
-- Weight (Kg)
-- Height(Cm)
-- BMI
-- Hip(inch)
-- Waist(inch)
-- Waist:Hip Ratio
+The implementation uses the input image at its original resolution.
 
+## Running the Project
 
-3. TECHNOLOGIES AND REQUIREMENTS
---------------------------------
+1. Make sure Python and the required libraries are installed.
+2. Verify that the input image is located in `Assets/Images/Palermo.jpg`.
+3. Open a terminal in the project directory.
+4. Run:
 
-The project is implemented in Python.
+```bash
+python test.py
+```
 
-SOFTWARE REQUIREMENTS
+The program generates the mosaic and displays the output images and visualizations.
 
-- Python 3.11.18
-- Anaconda or Miniconda (recommended for environment management)
-- An IDE or code editor, such as PyCharm or Visual Studio Code
-- Terminal or command prompt
+## Changing Tile Size
 
-PYTHON LIBRARIES
+The default tile size is **5×5 pixels**.
 
-The project uses the following libraries:
+To change the tile size, open `test.py` and modify the `tileSize` variable:
 
-- NumPy: Numerical operations and array processing.
-- Pandas: Dataset loading and data manipulation.
-- Matplotlib: Generating graphs and visualizations.
-- Scikit-learn: Machine learning, preprocessing, cross-validation, and evaluation.
-- SciPy: Scientific and statistical operations.
-- SHAP: Model explainability and feature contribution analysis.
-- OS: File and directory management (included with Python).
+```python
+tileSize = 5
+```
 
-TESTED PACKAGE VERSIONS
+For example:
 
-The following versions were used in the tested Python environment:
+| Setting | Tile Dimensions |
+|---|---|
+| `tileSize = 3` | 3×3 pixels |
+| `tileSize = 5` | 5×5 pixels |
+| `tileSize = 6` | 6×6 pixels |
+| `tileSize = 10` | 10×10 pixels |
+| `tileSize = 14` | 14×14 pixels |
 
-- NumPy 2.2.6
-- Pandas 2.2.3
-- Scikit-learn 1.9.1
-- SciPy 1.17.1
-- SHAP 0.51.0
-- Matplotlib 3.11.2
+The implementation currently supports square tiles. Rectangular tile dimensions, such as the 3×9 example shown in the reference paper, are not currently supported.
 
+## Output
 
-4. PROJECT STRUCTURE
---------------------
+The program saves generated images in the `Output` directory, including:
 
-Organize the project files as follows:
+- Original input image
+- GVF magnitude visualization
+- GVF direction visualization
+- GVF vector field visualization
+- Non-maximum suppression visualization
+- Final mosaic image
+- Final mosaic image with statistics
 
-Lean-PCOS-Project/
-|
-|-- main.py
-|-- PCOS_data.csv
-|-- README.txt
-|
-|-- Final Results/
-    |
-    |-- overall_and_subgroup_results.csv
-    |-- fold_level_results.csv
-    |-- random_forest_feature_importance.csv
-    |-- subgroup_uncertainty_results.csv
-    |-- pcos_sensitivity_graph.png
-    |-- pcos_fnr_graph.png
-    |-- model_accuracy_graph.png
-    |-- SHAP_all-features.png
-    |-- SHAP_without-body-features.png
-    |-- Feature_Importance_allfeatures.png
-    |-- Feature_Importance_withoutBMI.png
-    |-- Feature_Importance_withoutbodyfeatures.png
+The statistics include tile size, accepted tile count, nominal coverage, actual tile coverage, and gap space.
 
-The main.py file contains the preprocessing, model construction, cross-validation, evaluation, feature importance, SHAP analysis, and visualization functions.
+## Implementation Results
 
-The PCOS_data
+For the 667×667 Lena comparison image using 5×5 tiles, the implementation produced the following results:
+
+| Measurement | Result |
+|---|---:|
+| Accepted tiles | 13,749 |
+| Edge-stage tiles | 1,369 |
+| Raster-stage tiles | 12,380 |
+| Nominal coverage | 77.26% |
+| Actual binary-mask coverage | 71.01% |
+| Actual gap space | 28.99% |
+| Overlapping occupied pixels | 0 |
+
+The reference paper reports 13,412 tiles and 75.4% nominal coverage for its Lena example. The results are comparable, although the implementation is not an exact reproduction of the original algorithm.
+
+## Reference
+
+Battiato, S., Farinella, G. M., & Gallo, G. (2008). *A Novel Artificial Mosaic Generation Technique Driven by Local Gradient Analysis.*
+
