@@ -1,3 +1,8 @@
+# MosaicGenerator.py
+# This class generates an artificial mosaic by using gradient analysis and GVF
+# to guide edge-based tile placement, followed by raster filling to cover remaining image regions.
+#
+# Author: Sado Iman
 import cv2
 import numpy as np
 import random 
@@ -11,7 +16,9 @@ from GradientVectorFlow import GradientVectorFlow
 
 
 class MosaicGenerator: 
-    
+    # __init__ - This method initializes the variables and objects used for mosaic generation.
+    # precondition: A source image must be provided.
+    # postcondition: All mosaic generation variables are initialized.
     def __init__(self, sourceImage):
         self.mosaicImage = None
         self.gradientFlow =  None
@@ -24,7 +31,9 @@ class MosaicGenerator:
         
        
 
-
+    # loadImage - This method loads the input image and resizes it to 667 x 667 pixels.
+    # precondition: The input image must exist in the specified file location.
+    # postcondition: The resized source image is stored in sourceImage.
     def loadImage(self):
      img = cv2.imread("Assets/Images/Lena.jpg")
      resized = cv2.resize(img, (667, 667), interpolation = cv2.INTER_CUBIC)
@@ -35,7 +44,9 @@ class MosaicGenerator:
     
 
 
-
+    # createTiles - This method attempts to place tiles in raster order to fill uncovered image regions.
+    # precondition: The source image, tile placement object, and tile container must be initialized.
+    # postcondition: Accepted non-overlapping tiles are added to the tile container.
     def createTiles(self, tileSize):
         
         #get image height and width 
@@ -46,9 +57,7 @@ class MosaicGenerator:
         attemptedTiles = 0
         acceptedTiles = 0
         
-        
-        
-     
+
         positions = []    
         
         for i in range(imageHeight - tileSize +1): 
@@ -77,6 +86,10 @@ class MosaicGenerator:
         acceptanceRate = (acceptedTiles/attemptedTiles) * 100 if attemptedTiles > 0 else 0 
         print("Raster fill Acceptance rate", round(acceptanceRate, 2), "%")
 
+
+    # initializeMosaic - This method prepares the image, calculates GVF, detects edges, and initializes mosaic components.
+    # precondition: A source image must be loaded.
+    # postcondition: Gradient information, edge masks, tile placement, tile container, and renderer are initialized.
     def initializeMosaic(self):
         ##convert imahe to grayscale first 
         grayImage = cv2.cvtColor(self.sourceImage, cv2.COLOR_BGR2GRAY)
@@ -105,7 +118,10 @@ class MosaicGenerator:
         #render 
         self.renderer = MosaicRender(self.sourceImage)
 
-#5x5 tile size set as default 
+    # generateMosaic - This method coordinates edge-based placement, raster filling, and final mosaic rendering.
+    # precondition: A valid source image and tile size must be available.
+    # postcondition: The generated mosaic image is stored and returned.
+    #5x5 tile size set as default 
     def generateMosaic(self, tileSize = 5): 
         self.initializeMosaic()
   
@@ -127,12 +143,14 @@ class MosaicGenerator:
         
         coverage = self.tilePlacement.calculateCoverage()
     
-        print('Image coverage:', round(coverage, 2), "%")
+        print('Binary Image coverage:', round(coverage, 2), "%")
         
         
         return self.mosaicImage
     
-    
+    # createEdgeTiles - This method places tiles along strong edges and traces connected weak-edge regions.
+    # precondition: Strong and weak edge maps and GVF fields must be calculated.
+    # postcondition: Accepted edge tiles are added to the tile container.
     def createEdgeTiles(self,tileSize): 
         edgeCoordinates = np.argwhere(self.strongEdges)
         
@@ -172,10 +190,7 @@ class MosaicGenerator:
                         longest, chainLengths) = self.traceWeakEdgeChain(y, x, tileSize, visitedWeak)
             
                     allChainLengths.extend(chainLengths)
-          
-            
-
-            
+    
                     totalChainLength += chainLength
                     longestChain = max(longestChain, longest)
             
@@ -191,7 +206,9 @@ class MosaicGenerator:
   
         angles = [tile.orientation for tile in self.tilePlacement.tilesPlaced]
 
-    
+    # placeEdgeTileAt - This method creates and attempts to place a tile at a specified image coordinate.
+    # precondition: The placement coordinates and tile size must be provided.
+    # postcondition: The tile is added to the container if it passes boundary and overlap checks.
     def placeEdgeTileAt(self, centerY, centerX, tileSize): 
         
         imageHeight, imageWidth = self.sourceImage.shape[:2]
@@ -214,7 +231,9 @@ class MosaicGenerator:
                   
         return False 
     
-    
+    # traceWeakEdgeChain - This method follows connected weak-edge locations to identify additional tile placements.
+    # precondition: A starting edge coordinate, tile size, and visited-edge mask must be provided.
+    # postcondition: Accepted tiles and edge-chain placement statistics are returned.
     def traceWeakEdgeChain(self, startY, startX, tileSize, visitedWeak):
         
         imageHeight, imageWidth = self.sourceImage.shape[:2]
@@ -292,7 +311,6 @@ class MosaicGenerator:
                          candidateV = self.gradientFlow.verticalField[y, x]
                          
                          candidateAngle = np.arctan2(candidateV, candidateU)
-                         
                          candidateStepX = -np.sin(candidateAngle)
                          candidateStepY = np.cos(candidateAngle)
                          
@@ -324,9 +342,7 @@ class MosaicGenerator:
                  
                  longestChain= max(longestChain, chainLength)
                  
-                 
-                 
-                    
+               
                  visitedWeak[nextY, nextX] = True 
                     
                  movement = np.sqrt((nextX - currentX) **2 + (nextY -currentY) **2)
@@ -350,6 +366,9 @@ class MosaicGenerator:
         return attempts, accepted , localMaximumRejected, directionRejected, progressRejected, totalChainLength, longestChain, chainLengths
     
     
+    # isLocalMaximum - This method checks whether a pixel is a local maximum along its GVF direction.
+    # precondition: GVF fields and non-maximum suppression magnitudes must be calculated.
+    # postcondition: True is returned if the pixel is a local maximum; otherwise, False is returned.
     def isLocalMaximum(self, y, x) : 
          u = self.gradientFlow.horizontalField[y, x]
          v= self.gradientFlow.verticalField[y, x]
@@ -381,9 +400,10 @@ class MosaicGenerator:
          return True 
          
          
-                         
-        
-        
+
+    # saveMosaic - This method saves the generated mosaic image to a file.
+    # precondition: A mosaic image must have been generated.
+    # postcondition: The mosaic is saved if successful, and the method returns the save status.   
     def saveMosaic(self):
         
         if self.mosaicImage is None: 

@@ -1,20 +1,34 @@
 import cv2
 import numpy as np
 
-
+# MosaicRender.py
+# This class renders accepted tiles onto an output canvas to generate
+# the final artificial mosaic image.
+#
+# Author: Sado Iamn 
 class MosaicRender: 
+    
+    # __init__ - Initializes the source image and rendering properties.
+    # precondition: A valid source image is provided.
+    # postcondition: Source image, output image, and gap are initialized.
     def __init__(self, sourceImage):
         self.sourceImage = sourceImage
         self.outputImage = None
         self.gap = 0
        
 
-
+    # initalizeCanvas - Creates and initializes the output canvas.
+    # precondition: Source image is initialized.
+    # postcondition: Output canvas is created and returned.
     def initalizeCanvas(self):
        # self.outputImage = self.sourceImage.copy()
         self.outputImage = np.full_like(self.sourceImage, 200)
         return self.outputImage
 
+
+    # renderTile - Draws an individual tile onto the output canvas using its mask.
+    # precondition: Output canvas and tile image, position, and masks are initialized.
+    # postcondition: Tile pixels are blended onto the corresponding canvas region.
     def renderTile(self, tile):
      
      #get tile as image 
@@ -61,24 +75,25 @@ class MosaicRender:
      
      outputRegion = self.outputImage[startY: endY, startX: endX]
      
-     #outputRegion[maskRegion > 0] = tileRegion[maskRegion > 0]
+
      renderMaskRegion = tile.renderMask[tileStartY: tileEndY, tileStartX:tileEndX]
      
      alpha = renderMaskRegion.astype(np.float32)/255.0   
-    # alpha=(maskRegion >0 ).astype(np.float32)
+
      
      blended= (tileRegion.astype(np.float32) * alpha[:, :, None] + outputRegion.astype(np.float32) *
                (1.0 -alpha[:, :, None]))
      
-    # outputRegion[:] = tileRegion.astype(np.float32) * alpha[:, :, None] + outputRegion.astype(np.float32) * (1.0-alpha[:, :, None]).astype(np.uint8)
+   
      
      outputRegion[:] = np.clip(blended, 0, 255).astype(np.uint8)
     
-     #self.outputImage[startY:endY, startX:endX] = tileImage[tileStartY:tileEndY, tileStartX:tileEndX]
+  
      
-    # self.outputImage[startY + self.gap: endY - self.gap,  startX + self.gap: endX - self.gap] = tileImage[tileStartY + self.gap: tileEndY - self.gap
-                                                                   #  ,tileStartX + self.gap: tileStartX - self.gap]
-
+   
+    # renderMosaic - Renders all tiles from the container onto the output canvas.
+    # precondition: Tile container contains the tiles to be rendered.
+    # postcondition: Completed mosaic image is returned.
     def renderMosaic(self, tileContainer):
         self.initalizeCanvas()
         
@@ -90,5 +105,9 @@ class MosaicRender:
             self.renderTile(tile)
            # tile.saveOutput()
         return self.outputImage
+    
+    # saveOutput - Saves the rendered mosaic image to a file.
+    # precondition: Output image has been generated and a valid file path is provided.
+    # postcondition: Image is saved to the specified file path.
     def saveOutput(self, file):
      cv2.imwrite(file, self.outputImage)

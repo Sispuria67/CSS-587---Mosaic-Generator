@@ -1,3 +1,10 @@
+# main.py
+# This program runs the artificial mosaic generator, displays GVF and edge
+# detection results, evaluates tile placement and image coverage, and saves
+# the generated mosaic and supporting output images.
+#
+# Author: Sado Iman 
+
 import cv2 
 import os 
 import numpy as np
@@ -101,15 +108,9 @@ for i in range(generate.tileContainer.getTileCount()):
 totalTilePixels =sum(np.count_nonzero(tile.mask >0 )
                       for tile in generate.tilePlacement.tilesPlaced)
 
-coveredPixels = generate.tilePlacement.calculateCoverage()
+actualCoverage = generate.tilePlacement.calculateCoverage()
 
-coveredPixelCount =  round(coveredPixels/100 * imageHeight *imageWidth)
-
-print("Total individual tile pixels:", totalTilePixels)
-print("Overlap difference:", totalTilePixels -coveredPixelCount)
-
-print ("Container count:", generate.tileContainer.getTileCount())
-print("Placement count:", len(generate.tilePlacement.tilesPlaced))
+coveredPixelCount =  round(actualCoverage/100 * imageHeight *imageWidth)
 
 displayMosaic = mosaic.copy()
 
@@ -117,7 +118,17 @@ tileCount = generate.tileContainer.getTileCount()
 
 nominalCoverage = (tileCount*tileSize *tileSize/(imageHeight*imageWidth)) *100
 
-actualCoverage = generate.tilePlacement.calculateCoverage()
+
+
+print("Total individual tile pixels:", totalTilePixels)
+print("Overlap difference:", totalTilePixels -coveredPixelCount)
+
+print ("Container count:", generate.tileContainer.getTileCount())
+print("Placement count:", len(generate.tilePlacement.tilesPlaced))
+
+print("Actual covered area/Nominal coverage:", round(nominalCoverage, 2),"%")
+
+
 
 font = cv2.FONT_HERSHEY_SIMPLEX
 fontScale = 0.55
@@ -135,9 +146,9 @@ cv2.putText(statsPanel, f"Tile Size: {tileSize}x{tileSize}", (20, 40), font, fon
 
 cv2.putText(statsPanel, f"Number of tiles: {tileCount}", (20, 70), font, fontScale, 
             fontColor, thickness)
-cv2.putText(statsPanel, f"Nominal Coverage: {nominalCoverage:.2f}%", (20, 100), font, fontScale, 
+cv2.putText(statsPanel, f"Nominal Coverage/Covered Area: {nominalCoverage:.2f}%", (20, 100), font, fontScale, 
             fontColor, thickness)
-cv2.putText(statsPanel, f"Actual Tile Coverage: {actualCoverage:.2f}%", (20, 130), font, fontScale, 
+cv2.putText(statsPanel, f"Binary Tile Coverage: {actualCoverage:.2f}%", (20, 130), font, fontScale, 
             fontColor, thickness)
 
 cv2.putText(statsPanel, f"Gap Space: {gapSpace:.2f}%", (20, 160), font, fontScale, 

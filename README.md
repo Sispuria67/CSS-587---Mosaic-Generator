@@ -73,11 +73,7 @@ pip install opencv-python numpy
 The input image is loaded from:
 
 ```text
-<<<<<<< HEAD
 Assets/Images/Lena.jpg
-=======
-Assets/Images/Palermo.jpg
->>>>>>> dd88fc07c45bc77ad62b2ec3ce5690fc9c5665fe
 ```
 
 Make sure the image exists at this location before running the program.
@@ -87,25 +83,21 @@ The implementation uses the input image at its original resolution.
 ## Running the Project
 
 1. Make sure Python and the required libraries are installed.
-<<<<<<< HEAD
 2. Verify that the input image is located in `Assets/Images/Lena.jpg`.
-=======
-2. Verify that the input image is located in `Assets/Images/Palermo.jpg`.
->>>>>>> dd88fc07c45bc77ad62b2ec3ce5690fc9c5665fe
 3. Open a terminal in the project directory.
 4. Run:
 
 ```bash
-python test.py
+python Main.py
 ```
 
-The program generates the mosaic and displays the output images and visualizations.
+The program generates the mosaic and displays and saves the output images and visualizations.
 
 ## Changing Tile Size
 
 The default tile size is **5×5 pixels**.
 
-To change the tile size, open `test.py` and modify the `tileSize` variable:
+To change the tile size, open `Main.py` and modify the `tileSize` variable:
 
 ```python
 tileSize = 5
@@ -139,7 +131,7 @@ The statistics include tile size, accepted tile count, nominal coverage, actual 
 
 ## Implementation Results
 
-For the 667×667 Lena comparison image using 5×5 tiles, the implementation produced the following results:
+For the 667×667 Lena image using 5×5 tiles, the implementation produced the following results:
 
 | Measurement | Result |
 |---|---:|
@@ -156,4 +148,3 @@ The reference paper reports 13,412 tiles and 75.4% nominal coverage for its Lena
 ## Reference
 
 Battiato, S., Farinella, G. M., & Gallo, G. (2008). *A Novel Artificial Mosaic Generation Technique Driven by Local Gradient Analysis.*
-

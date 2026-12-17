@@ -2,7 +2,16 @@ import cv2
 import numpy as np
 
 
+
+# TilePlacement.py
+# This class manages tile placement using GVF orientation, boundary checks,
+# overlap detection, and image coverage calculations.
+#
+# Author:Sado Iman 
 class TilePlacement: 
+    # __init__ - Initializes tile placement data and the occupancy mask.
+    # precondition: Source image and horizontal and vertical GVF fields are provided.
+    # postcondition: Placement attributes and an empty occupancy mask are initialized.
     def __init__(self, sourceImage, horizontalField, verticalField):
       self.sourceImage = sourceImage
       self.horizontalField = horizontalField
@@ -18,11 +27,17 @@ class TilePlacement:
       self.occupancyMask = np.zeros((imageHeight, imageWidth), dtype=np.uint8)
       
     
-      
+    # findPostion - Returns the horizontal and vertical GVF fields.
+    # precondition: GVF fields are initialized.
+    # postcondition: Both GVF fields are returned. 
     def findPostion(self):
         return self.horizontalField, self.verticalField
     
       #calculate tile orotnation given GVFdirection atits center 
+      
+    # calculateOrientation - Calculates tile orientation using the GVF vector at its center.
+    # precondition: Tile position and dimensions are initialized, and GVF fields are available.
+    # postcondition: Tile orientation is calculated, stored, and returned.  
     def calculateOrientation(self, sourceImage, tile):
     
    
@@ -56,7 +71,9 @@ class TilePlacement:
     
          return tileOrientation
 
-
+    # placeTile - Rotates and attempts to place a tile without boundary violations or overlap.
+    # precondition: Tile and GVF fields are initialized.
+    # postcondition: Accepted tile is added to the placement list and occupancy mask; rejected placements return False.
     def placeTile(self, tile):
         
         tileAngle = self.calculateOrientation(self.sourceImage, tile)
@@ -83,6 +100,10 @@ class TilePlacement:
         self.tilesPlaced.append(tile)
         return True 
 
+    
+    # calculateOverlap - Checks whether any occupied tile pixels overlap the new tile.
+    # precondition: Tile mask and occupancy mask are initialized, and tile is within bounds.
+    # postcondition: Returns True if overlapping pixels are found; otherwise returns False.
     def calculateOverlap(self, sourceImage, tile):
       
         rows, columns = np.where(tile.mask > 0)
@@ -112,7 +133,9 @@ class TilePlacement:
         return overlappingPixels 
        
     
-    
+    # calculateCoverage - Calculates the percentage of unique image pixels covered by placed tiles.
+    # precondition: Source image dimensions and placed tile masks are available.
+    # postcondition: Coverage percentage is calculated, printed, and returned.
     def calculateCoverage(self):
         imageHeight, imageWidth = self.sourceImage.shape[:2]
         
@@ -139,11 +162,15 @@ class TilePlacement:
             
         coveragePercentage = (coveredPixels/totalPixels) * 100
         
+        
         print("Covered Pixels:", coveredPixels)
         print("Total Image Pixels: ", totalPixels)
          
         return coveragePercentage
-       
+        
+    # checkBounds - Checks whether all occupied tile pixels are inside the image.
+    # precondition: Tile mask and source image dimensions are available.
+    # postcondition: Returns True if the tile is within image boundaries; otherwise returns False.   
     def checkBounds(self, tile): 
         
         rows, columns = np.where(tile.mask > 0 )
