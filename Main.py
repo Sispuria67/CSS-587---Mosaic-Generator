@@ -62,14 +62,10 @@ for i in range(min(10, generate.tileContainer.getTileCount())):
     ))
     
 
+print("Tiles Accepted:", generate.tileContainer.getTileCount())
+print("Tiles Rejected:", generate.tilePlacement.overlapRejected)
 
-
-
-
-print("Tiles Accepted", generate.tileContainer.getTileCount())
-print("Tiles Rejected", generate.tilePlacement.overlapRejected)
-
-print("Tiles Attempted", generate.tileContainer.getTileCount() + 
+print("Tiles Attempted:", generate.tileContainer.getTileCount() + 
       generate.tilePlacement.overlapRejected + generate.tilePlacement.boundsRejected)
 
 
@@ -87,7 +83,7 @@ for i in range(generate.tileContainer.getTileCount()):
             + tile1.width > tile2.x and tile1.y < tile2.y + tile2.height and 
             tile1.y + tile1.height > tile2.y):
             overlap = True 
-#print("overlap found", overlap)
+
 
 
 imageHeight, imageWidth = generate.sourceImage.shape[:2]

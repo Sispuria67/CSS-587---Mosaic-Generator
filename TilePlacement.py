@@ -25,7 +25,7 @@ class TilePlacement:
       #calculate tile orotnation given GVFdirection atits center 
     def calculateOrientation(self, sourceImage, tile):
     
-    #angleOfPlacedTiles = []
+   
     
     #calculate centers of tiles 
          centerHorizontal = tile.x + tile.width//2
@@ -84,13 +84,7 @@ class TilePlacement:
         return True 
 
     def calculateOverlap(self, sourceImage, tile):
-        
-       # overlappingPixels = 0
-        
-       # overlapMask = np.zeros(tile.mask.shape, dtype=bool)
-        
-        #totalTilePixels = np.count_nonzero(tile.mask)
-        
+      
         rows, columns = np.where(tile.mask > 0)
         
         if len(rows) == 0: 
@@ -114,55 +108,10 @@ class TilePlacement:
         if overlappingPixels: 
             self.overlappingPixelRejected+=1
         
-        
-        #if totalTilePixels ==0: 
-           # return True
-    
-      #  for placedTile in self.tilesPlaced:
-          #  overlapStartX = max(tile.x, placedTile.x)
-           # overlapStartY = max(tile.y, placedTile.y)
-                 
-           # overlapEndX = min(tile.x + tile.width, 
-                               #    placedTile.x + placedTile.width )
-                 
-          #  overlapEndY = min(tile.y + tile.height, 
-                                  # placedTile.y + placedTile.height )
-        #if this tile is equal in angle to that tile
-     
-     
-            #if overlapStartX >= overlapEndX or overlapStartY >= overlapEndY:
-                    # continue 
-                 
-           # tileMask = tile.mask[overlapStartY - tile.y:overlapEndY - tile.y, 
-                                     # overlapStartX - tile.x:overlapEndX  - tile.x]
-          #  placedMask = placedTile.mask[ overlapStartY - placedTile.y:overlapEndY - placedTile.y, 
-                                      #overlapStartX - placedTile.x:overlapEndX  - placedTile.x]
-           
-           # overlappingArea = (tileMask > 0) & (placedMask> 0) 
-            
-           # tileStartX = overlapStartX - tile.x
-           # tileStartY = overlapStartY - tile.y 
-           # tileEndX = overlapEndX - tile.x 
-           # tileEndY = overlapEndY - tile.y 
-            
-           # overlapMask[tileStartY:tileEndY, tileStartX: tileEndX] |= overlappingArea
-            
-        #overlappingPixels = np.count_nonzero(overlapMask & (tile.mask > 0))
-                
-      #  overlapPercentage = overlappingPixels /totalTilePixels
                 
         return overlappingPixels 
-        #check all sides/boudnaries of tile, left, right, top, bottom 
-        
-        
-        #check if 2 squares are overlapping 
-            #  if (tile.x < placedTile.x +  placedTile.width and tile.x + tile.width > placedTile.x and tile.y < placedTile.y + placedTile.height and tile.y + tile.height > placedTile.y):
-                    
-                # if np.any((tileMask > 0) & (placedMask > 0)):
-                    # return True 
-        
-    # return False 
-      
+       
+    
     
     def calculateCoverage(self):
         imageHeight, imageWidth = self.sourceImage.shape[:2]
@@ -191,16 +140,10 @@ class TilePlacement:
         coveragePercentage = (coveredPixels/totalPixels) * 100
         
         print("Covered Pixels:", coveredPixels)
-        print("Total Image Pixels, ", totalPixels)
-       
-
-            
-        return coveragePercentage
-        
-        
-        
-        
+        print("Total Image Pixels: ", totalPixels)
          
+        return coveragePercentage
+       
     def checkBounds(self, tile): 
         
         rows, columns = np.where(tile.mask > 0 )

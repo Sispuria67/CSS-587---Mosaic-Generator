@@ -58,16 +58,12 @@ class MosaicGenerator:
        
         for i, j in positions:         
                 tileImage = self.sourceImage[i:i + tileSize, j:j + tileSize].copy()
-               # tileX = max(0, j)
-               # tileY = i 
-                #placed = False 
+               
                 
                 tileHeight, tileWidth = tileImage.shape[:2]
                 tile =Tile (tileImage, j, i, tileWidth, tileHeight)
-               # tile.orientation = 0
+             
                 attemptedTiles +=1
-                
-              
                
                 
                 #check if tile already exists
@@ -121,23 +117,17 @@ class MosaicGenerator:
         
         boundsBefore = self.tilePlacement.boundsRejected
         overlapBefore = self.tilePlacement.overlapRejected
-        
-     
-        
+    
         
         self.createTiles(tileSize)
         
         
-        
+        self.mosaicImage = self.renderer.renderMosaic(self.tileContainer)
       
         
-        
-        self.mosaicImage = self.renderer.renderMosaic(self.tileContainer)
-        #self.tilePlacement.calculateFractionalOverlap()
-        
         coverage = self.tilePlacement.calculateCoverage()
-      #  self.tilePlacement.calculateFractionalCoverage()
-        print('Image coverage', round(coverage, 2), "%")
+    
+        print('Image coverage:', round(coverage, 2), "%")
         
         
         return self.mosaicImage
@@ -158,18 +148,11 @@ class MosaicGenerator:
        
         imageHeight, imageWidth = self.sourceImage.shape[:2]
         
-        #limit candidates, prvent too many placment attemps 
-        #maxCandidates = ((imageHeight//tileSize) * (imageWidth //tileSize))
-        
-       # edgeCoordinates = edgeCoordinates[:maxCandidates]
         
         edgeAttempted = 0 
         edgeAccepted = 0 
         chainAttempted = 0 
         chainAccepted = 0
-        
-       
-        
         
         
         visitedWeak = np.zeros_like(self.weakEdges, dtype=bool)
@@ -216,23 +199,19 @@ class MosaicGenerator:
         tileX = centerX - tileSize//2
         tileY = centerY - tileSize//2
         
-           #skip tules that go outise image 
         if (tileX < 0 or tileY < 0 or tileX + tileSize > imageWidth or tileY + tileSize > imageHeight): 
                 return False 
     
     
         tileImage = self.sourceImage[tileY: tileY + tileSize, tileX:tileX + tileSize].copy()
-               # 
+               
         tile = Tile(tileImage, tileX, tileY, tileSize, tileSize)
                 
-               # edgeAttempted+=1
-                
-                #caulcate GVF orientaion, chekc for overlap, increment edges accepted 
         if self.tilePlacement.placeTile(tile):
               self.tileContainer.addTiles(tile)
               
               return True 
-                  #  edgeAccepted+=1
+                  
         return False 
     
     
@@ -332,9 +311,7 @@ class MosaicGenerator:
                          if candidateScore > bestScore:
                              bestScore = candidateScore
                              bestCandidate = (y, x)
-                        # if magnitude > bestMagnitude: 
-                           #  bestMagnitude = magnitude 
-                            # bestCandidate = (y, x)
+                       
                              
                  if bestCandidate is None: 
                         break 

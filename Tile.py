@@ -122,10 +122,7 @@ class Tile:
      
      self.orientation = angle 
      
-     
-     
-
-     
+  
      return self.tile
 
     def resizeTile(self, width, height): 

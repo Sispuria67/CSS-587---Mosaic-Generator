@@ -88,7 +88,7 @@ class GradientVectorFlow:
 
         
         if self.gradientMagnitude is None: 
-            raise ArithmeticError ("Gradient mag needs to be caluclated first")
+            raise ArithmeticError ("Gradient magnitude needs to be caluclated first")
         
         self.calculateEdgeGradients()
         self.getVectorFields()
@@ -186,68 +186,4 @@ class GradientVectorFlow:
        # self.weakEdges = normalizedNMS > lowThreshold          
         return self.strongEdges, self.weakEdges                  
                     
-        
-
-
-
-# main mehtod to run 
-
-  # Testing input image 
-#img = cv2.imread("Assets/Images/lena.jpg")
-
-
-     #convert img grayscle, 0 for gray 
-#gray_image = cv2.imread("Assets/Images/lena.jpg", 0)
-
-
-
-
-
-
-#cv2.imshow("image", gray_image)
-#cv2.waitKey(0)
-
-
-
-#gvf =GradientVectorFlow(gray_image)
-
-
-#test gradients 
-#gvf.computeGradient()
-
-#gvf.calculateGradientMagnitude()
-
-#run gvf
-#gvf.gvfAlgorithm()
-
-#gvf.calculateDirection()
-
-#gvf.calculateGVFDirection()
-
-#cv2.imshow("gradoient vertical", gvf.gradientY)
-#cv2.imshow("gradoient horizonatal", gvf.gradientX)
-
-
-
-#test magnitude
-#gvfMagnitude = np.sqrt(np.power(gvf.horizontalField, 2) + np.power(gvf.verticalField, 2))
-#cv2.imshow("gradoient magnitude", gvf.gradientMagnitude)
-
-#gvfOutput = cv2.normalize (gvfMagnitude, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
-
-#directionOutput = cv2.normalize(gvf.getGradientDirection(), None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
-
-#gvfDirectionOutput =  cv2.normalize(gvf.getGVFDirection
-                                    #(), None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
-
-#test direction 
-#gvf.calculateDirection()
-#cv2.imshow("gradoient direction", gvf.getGradientDirection())
-#cv2.imshow("gradoient direction", directionOutput)
-#
-# cv2.imshow("gradoient mangnitude",gvfOutput)
-#cv2.imshow("GVF directions", gvfDirectionOutput)
-
-
-#cv2.waitKey(0)
 
